@@ -1,0 +1,75 @@
+# TensorForge
+
+FP32 GEMM kernel laboratory.
+
+## Implemented milestone
+
+- CUDA naive, shared-memory 16×16 and 32×32 GEMM kernels, with masked ragged tiles.
+- Independent CPU double-accumulation reference and strict FP32 cuBLAS baseline.
+- CUDA event timing after warmup; per-invocation fastest custom kernel selection.
+- CSV with dimensions, latency, GFLOP/s and maximum absolute error.
+
+Matrices are contiguous row-major; operation is C = A B, without epilogues.
+The cuBLAS call swaps A/B and M/N to express C transpose in column-major storage.
+The CPU oracle deliberately limits each dimension to 4096; large cubic references
+are expensive. Small and irregular shapes should pass before increasing sizes.
+
+These are SIMT FP32 kernels. Tensor Core WMMA/CuTe, cuBLASLt, MoE grouped GEMM,
+persistent scheduling, Triton, PTX and cached autotuning remain future work.
+The name describes the intended engine, not implemented Tensor Core support.
+
+## Local checks (Mac or Linux, no CUDA required)
+
+```bash
+bash scripts/test-local.sh
+```
+
+When Python 3 and rsync are present, CTest also verifies the remote workflow
+with a local SSH/Slurm test double. It does not contact COOK.
+
+## GPU build (Linux NVIDIA host, inside an allocation on COOK)
+
+```bash
+cmake -S . -B build-gpu -DENABLE_CUDA=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=native
+cmake --build build-gpu --parallel 4
+ctest --test-dir build-gpu --output-on-failure
+./build-gpu/tensorforge 127 129 33
+```
+
+Compiler/toolkit compatibility is checked by CMake on the target host. The prior
+plan reports CUDA 12.6.3, GCC 11.5 and CMake 3.31.10; these are not verified in
+this checkout. CUDA 12.6 cannot compile native Blackwell code; use a compatible
+newer toolkit for Blackwell, or select a supported T4/1080 Ti allocation.
+
+## COOK remote execution
+
+```bash
+bash scripts/cook.sh inspect
+# Edit config/modules.sh with the discovered CUDA/GCC/NCCL module names.
+bash scripts/cook.sh submit gtx
+bash scripts/cook.sh status
+bash scripts/cook.sh fetch
+```
+
+SSH uses config/ssh_config for cook.cs.umass.edu and ankitpanda@umass.edu.
+Connect to the university VPN if required; authenticate through your local SSH
+agent or terminal prompt. No passwords or private keys belong in this repository.
+The scripts use the SSH config directly and do not change ~/.ssh/config.
+
+`submit` syncs source without deleting remote files, creates an independent
+source snapshot under ~/gpu-projects/TensorForge/runs/, and queues a 15-minute
+single-node Slurm job. Pass a discovered partition name instead of gtx when
+needed. The batch file requests 1 GPU(s), four CPUs and 8 GiB RAM.
+Existing remote starter directories are preserved. Compilation, GPU inspection,
+tests and benchmarks execute inside the allocation. No CUDA_VISIBLE_DEVICES
+is set. Job IDs, source checksums, tool versions, topology, validation output,
+CSV and exit status are retained. A failed build/test stops the job.
+
+`fetch` retrieves snapshots and results under results/remote/. Check exit-code.txt,
+tests.txt, benchmark.csv and Slurm accounting; COMPLETED alone is insufficient.
+
+## Status and references
+
+See docs/STATUS.md for the actual validation performed, and docs/REFERENCES.md
+for the primary API documentation used. GPU measurements are generated only by
+successful runs; no benchmark results are bundled as evidence of performance.
