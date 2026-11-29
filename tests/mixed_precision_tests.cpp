@@ -12,9 +12,13 @@ int main(){try{
     compare(gemm_reference(a,b,2,3,3),std::vector<float>(6,.03125f),0,0);
     auto options=parse_wmma_options({"17","19","33","--seed","9","--iterations","7","--order","2","--case","identity"});
     require(options.m==17 && options.n==19 && options.k==33 && options.seed==9 && options.iterations==7 && options.order==2 && options.input_case=="identity","WMMA options");
-    for(const auto& args:std::vector<std::vector<std::string>>{{"1"},{"--order","3"},{"--case","bad"},{"--iterations","0"},{"--seed","1","--seed","2"}}){
+    for(const auto& args:std::vector<std::vector<std::string>>{{"1"},{"--order","4"},{"--case","bad"},{"--iterations","0"},{"--seed","1","--seed","2"}}){
         bool rejected=false;try{parse_wmma_options(args);}catch(const std::exception&){rejected=true;}require(rejected,"bad WMMA args accepted");}
     bool rejected=false;try{pad16(0);}catch(const std::exception&){rejected=true;}require(rejected,"zero dimension accepted");
     rejected=false;try{trim_matrix({1},2,3,16,16);}catch(const std::exception&){rejected=true;}require(rejected,"bad trim size accepted");
+    require(wmma_work_factor(false,16,16,16)==1,"direct WMMA factor");
+    require(wmma_work_factor(true,16,16,16)==32,"partial WMMA block work");
+    require(wmma_work_factor(true,64,64,32)==1,"full shared block work");
+    require(std::abs(wmma_work_factor(true,128,144,48)-(128.0*192*64/(128*144*48)))<1e-12,"ragged WMMA work factor");
     std::cout<<"Mixed precision layout/options tests passed\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

@@ -12,30 +12,41 @@ import statistics
 import subprocess
 from benchmark_suite import SHAPES, now, save_json, quantile
 
-KERNELS=('wmma16','cublas_fp16_fp32')
+KERNELS=('wmma16','wmma_shared64','cublas_fp16_fp32')
 HEADER=('kernel','m','n','k','padded_m','padded_n','padded_k','ms','useful_gflops',
-        'executed_gflops','max_abs_error','input_quantization_max_abs','reference_quantization_max_abs')
+        'padded_gflops','max_abs_error','input_quantization_max_abs','reference_quantization_max_abs','wmma_work_factor')
 FIELDS=('trial','seed','iterations','order')+HEADER
 
 def parse_output(text,shape):
     reader=csv.DictReader(io.StringIO(text))
     if tuple(reader.fieldnames or ())!=HEADER:raise ValueError('unexpected mixed-precision CSV header')
     rows=list(reader)
-    if len(rows)!=2 or sorted(r['kernel'] for r in rows)!=sorted(KERNELS):
+    if len(rows)!=len(KERNELS) or sorted(r['kernel'] for r in rows)!=sorted(KERNELS):
         raise ValueError('missing/duplicate WMMA or matched cuBLAS result')
     padded=tuple(((size+15)//16)*16 for size in shape)
     for row in rows:
         if tuple(int(row[k]) for k in ('m','n','k'))!=tuple(shape):raise ValueError('logical shape mismatch')
         if tuple(int(row[k]) for k in ('padded_m','padded_n','padded_k'))!=padded:raise ValueError('padded shape mismatch')
-        for key in HEADER[7:]:
+        for key in HEADER[7:-1]:
             row[key]=float(row[key])
             if not math.isfinite(row[key]) or row[key]<0:raise ValueError('invalid numeric result: '+key)
         if row['ms']<=0:raise ValueError('nonpositive timing')
-        for key,work in (('useful_gflops',math.prod(shape)),('executed_gflops',math.prod(padded))):
+        for key,work in (('useful_gflops',math.prod(shape)),('padded_gflops',math.prod(padded))):
             if not math.isclose(row[key],2*work/(row['ms']*1e6),rel_tol=1e-4):
                 raise ValueError('throughput inconsistent with dimensions/timing')
+        factor=row['wmma_work_factor']
+        if row['kernel']=='cublas_fp16_fp32':
+            if factor!='':raise ValueError('cuBLAS internal work must be reported as unknown')
+            row['wmma_work_factor']=None
+        else:
+            factor=float(factor)
+            scheduled=math.prod(((size+tile-1)//tile)*tile for size,tile in zip(padded,(64,64,32)))
+            expected=scheduled/math.prod(padded) if row['kernel']=='wmma_shared64' else 1
+            if not math.isfinite(factor) or not math.isclose(factor,expected,rel_tol=1e-7):
+                raise ValueError('incorrect WMMA scheduled work factor')
+            row['wmma_work_factor']=factor
     for key in ('input_quantization_max_abs','reference_quantization_max_abs'):
-        if rows[0][key]!=rows[1][key]:raise ValueError('baselines did not report identical quantization metrics')
+        if any(row[key]!=rows[0][key] for row in rows[1:]):raise ValueError('baselines did not report identical quantization metrics')
     return rows
 
 def summarize(rows):
@@ -47,10 +58,12 @@ def summarize(rows):
     for (m,n,k,kernel),samples in sorted(groups.items()):
         times=[float(r['ms']) for r in samples];median=statistics.median(times)
         mp,np,kp=tuple(((size+15)//16)*16 for size in (m,n,k))
-        result.append(dict(m=m,n=n,k=k,kernel=kernel,trials=len(samples),
+        factor=samples[0]['wmma_work_factor']
+        factor=None if factor in ('',None) else float(factor)
+        result.append(dict(m=m,n=n,k=k,kernel=kernel,trials=len(samples),wmma_work_factor=factor,
             padded_m=mp,padded_n=np,padded_k=kp,padding_work_ratio=mp*np*kp/(m*n*k),
             median_ms=median,min_ms=min(times),p25_ms=quantile(times,.25),p75_ms=quantile(times,.75),max_ms=max(times),
-            useful_gflops=2*m*n*k/(median*1e6),executed_gflops=2*mp*np*kp/(median*1e6),
+            useful_gflops=2*m*n*k/(median*1e6),padded_gflops=2*mp*np*kp/(median*1e6),
             max_abs_error=max(float(r['max_abs_error']) for r in samples),
             input_quantization_max_abs=max(float(r['input_quantization_max_abs']) for r in samples),
             reference_quantization_max_abs=max(float(r['reference_quantization_max_abs']) for r in samples)))
@@ -59,19 +72,20 @@ def summarize(rows):
         row['fraction_of_cublas_throughput']=baseline['median_ms']/row['median_ms']
     return result
 
-def run_suite(executable,destination,trials=4,iterations=50,shapes=SHAPES,timeout=120):
+def run_suite(executable,destination,trials=6,iterations=50,shapes=SHAPES,timeout=120):
     if not 1<=trials<=100 or not 1<=iterations<=10000:raise ValueError('invalid trials/iterations')
     if not shapes or any(len(s)!=3 or any(not 1<=x<=4096 for x in s) for s in shapes):raise ValueError('invalid shapes')
     executable=Path(executable).resolve()
     if not executable.is_file():raise FileNotFoundError(executable)
     destination=Path(destination);destination.mkdir(parents=True,exist_ok=False)
     raw=destination/'raw';raw.mkdir()
-    tasks=[dict(shape=list(s),trial=trial,seed=2000+trial,order=(trial-1)%2+1) for s in shapes for trial in range(1,trials+1)]
+    tasks=[dict(shape=list(s),trial=trial,seed=2000+trial,order=(trial-1)%len(KERNELS)+1) for s in shapes for trial in range(1,trials+1)]
     random.Random(20261129).shuffle(tasks)
-    manifest=dict(status='running',start_utc=now(),completed_trials=0,tasks=tasks,kernels=KERNELS,
+    manifest=dict(schema_version=2,status='running',start_utc=now(),completed_trials=0,tasks=tasks,kernels=KERNELS,
         executable=str(executable),executable_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
         iterations=iterations,shuffle_seed=20261129,
-        precision='FP16 inputs, FP32 accumulation/output; matched padded dimensions',
+        precision='FP16 inputs, FP32 accumulation/output; matched ceil16 padded dimensions',
+        work_accounting='padded_gflops is padded-problem work; wmma_work_factor tracks extra custom WMMA tiles; cuBLAS internal work unknown',
         reference='double accumulation of FP16-roundtripped inputs',
         validation_atol=5e-4,validation_rtol=3e-3,
         timing='CUDA events; padding, conversion, transfer and CPU reference excluded')
@@ -111,6 +125,6 @@ def run_suite(executable,destination,trials=4,iterations=50,shapes=SHAPES,timeou
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable',required=True,type=Path);parser.add_argument('--output',required=True,type=Path)
-    parser.add_argument('--trials',type=int,default=4);parser.add_argument('--iterations',type=int,default=50)
+    parser.add_argument('--trials',type=int,default=6);parser.add_argument('--iterations',type=int,default=50)
     args=parser.parse_args();run_suite(args.executable,args.output,args.trials,args.iterations)
 if __name__=='__main__':main()

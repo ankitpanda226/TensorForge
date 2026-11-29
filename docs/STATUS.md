@@ -126,3 +126,17 @@ Add shared-memory block tiling and reuse across WMMA warp tiles, retaining the
 verified direct-load kernel and matched cuBLAS. Any speedup must be measured
 with the same precision, padding and correctness checks. Grouped MoE, persistent
 scheduling and the broader advanced roadmap remain unimplemented.
+
+## Shared-memory WMMA prepared locally
+
+Added wmma_shared64 with 64×64 output blocks, 32-wide K staging, four warps and
+four output fragments per warp. Shared rows have a 16-half skew. All threads
+reach stage barriers; out-of-range loads supply zero and only valid whole-warp
+tiles are stored. Existing ceil16 input padding/precision validation is retained.
+
+Added a cross-block ragged test, 90-second WMMA test timeouts, and optional
+Compute Sanitizer memory/synchronization checks. The suite now measures three
+backends across 60 trials / 180 samples, with explicit extra custom tile work
+accounting and unknown vendor work left blank. All five local CTest groups and
+shell/whitespace checks pass. The new CUDA kernel and optional sanitizers have
+not yet run. See WMMA_SHARED_MEMORY.md; job 3751 is the preserved baseline.

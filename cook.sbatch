@@ -44,7 +44,16 @@ if command -v cuobjdump >/dev/null; then
   cuobjdump --dump-sass ./build-gpu/tensorforge_wmma > "$RUN/wmma-sass.txt"
   grep -E 'HMMA|MMA\.' "$RUN/wmma-sass.txt" > "$RUN/wmma-matrix-instructions.txt" || true
 fi
+# Run memory/synchronization checks when the installed toolkit provides them.
+if command -v compute-sanitizer >/dev/null; then
+  srun --ntasks=1 compute-sanitizer --tool memcheck --error-exitcode 99 \
+    ./build-gpu/tensorforge_wmma 65 63 17 --iterations 1 > "$RUN/wmma-memcheck.txt" 2>&1
+  srun --ntasks=1 compute-sanitizer --tool synccheck --error-exitcode 99 \
+    ./build-gpu/tensorforge_wmma 127 129 33 --iterations 1 > "$RUN/wmma-synccheck.txt" 2>&1
+else
+  echo 'compute-sanitizer unavailable; memory/synchronization tooling not run' > "$RUN/sanitizer-status.txt"
+fi
 srun --ntasks=1 ./build-gpu/tensorforge_wmma 256 256 256 > "$RUN/wmma-smoke.csv"
 srun --ntasks=1 python3 scripts/wmma_suite.py --executable ./build-gpu/tensorforge_wmma \
-  --output "$RUN/wmma-sweep" --trials 4 --iterations 50 2>&1 | tee "$RUN/wmma-progress.txt"
+  --output "$RUN/wmma-sweep" --trials 6 --iterations 50 2>&1 | tee "$RUN/wmma-progress.txt"
 date -u +%FT%TZ > "$RUN/end-utc.txt"

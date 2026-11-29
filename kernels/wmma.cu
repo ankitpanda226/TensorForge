@@ -26,6 +26,54 @@ __global__ void wmma16(const __half* a,const __half* b,float* c,int mp,int np,in
     }
     wmma::store_matrix_sync(c+std::size_t(row)*np+col,cf,np,wmma::mem_row_major);
 }
+// Four warps compute a 64x64 block; each warp owns four 16x16 accumulators.
+// Shared strides have a 16-half skew, preserving 32-byte row/tile alignment.
+// No warp exits before a block barrier, including warps beyond padded M/N.
+__global__ void wmma_shared64(const __half* a,const __half* b,float* c,int mp,int np,int kp){
+    __shared__ __align__(32) __half as[64][48];
+    __shared__ __align__(32) __half bs[32][80];
+    int tid=threadIdx.x,warp=tid/32,warp_row=(warp/2)*32,warp_col=(warp%2)*32;
+    int row_base=blockIdx.y*64,col_base=blockIdx.x*64;
+    wmma::fragment<wmma::accumulator,16,16,16,float> accum[2][2];
+    #pragma unroll
+    for(int i=0;i<2;++i){
+        #pragma unroll
+        for(int j=0;j<2;++j)wmma::fill_fragment(accum[i][j],0.0f);
+    }
+    for(int base=0;base<kp;base+=32){
+        for(int index=tid;index<64*32;index+=128){
+            int ar=index/32,ak=index%32,bk=index/64,bc=index%64;
+            as[ar][ak]=(row_base+ar<mp && base+ak<kp)?a[std::size_t(row_base+ar)*kp+base+ak]:__float2half_rn(0);
+            bs[bk][bc]=(base+bk<kp && col_base+bc<np)?b[std::size_t(base+bk)*np+col_base+bc]:__float2half_rn(0);
+        }
+        __syncthreads();
+        #pragma unroll
+        for(int stage=0;stage<32;stage+=16){
+            wmma::fragment<wmma::matrix_a,16,16,16,__half,wmma::row_major> af[2];
+            wmma::fragment<wmma::matrix_b,16,16,16,__half,wmma::row_major> bf[2];
+            #pragma unroll
+            for(int i=0;i<2;++i){
+                wmma::load_matrix_sync(af[i],&as[warp_row+i*16][stage],48);
+                wmma::load_matrix_sync(bf[i],&bs[stage][warp_col+i*16],80);
+            }
+            #pragma unroll
+            for(int i=0;i<2;++i){
+                #pragma unroll
+                for(int j=0;j<2;++j)wmma::mma_sync(accum[i][j],af[i],bf[j],accum[i][j]);
+            }
+        }
+        __syncthreads(); // All consumers finish before the next cooperative load.
+    }
+    #pragma unroll
+    for(int i=0;i<2;++i){
+        #pragma unroll
+        for(int j=0;j<2;++j){
+            int row=row_base+warp_row+i*16,col=col_base+warp_col+j*16;
+            // Uniform per warp; padded dimensions are multiples of 16.
+            if(row<mp && col<np)wmma::store_matrix_sync(c+std::size_t(row)*np+col,accum[i][j],np,wmma::mem_row_major);
+        }
+    }
+}
 struct MixedBlas {
     cublasHandle_t handle{};
     MixedBlas(){blas_check(cublasCreate(&handle));
@@ -53,17 +101,19 @@ int main(int argc,char** argv){try{
     auto bp=pad_matrix(bh,o.k,o.n,kp,np,__float2half_rn(0));
     DeviceBuffer<__half> da(ap.size()),db(bp.size());DeviceBuffer<float> dc(std::size_t(mp)*np);
     da.upload(ap);db.upload(bp);Events events;MixedBlas blas;float alpha=1,beta=0;
-    const char* names[]={"wmma16","cublas_fp16_fp32"};
+    const char* names[]={"wmma16","wmma_shared64","cublas_fp16_fp32"};
     auto launch=[&](int id){if(id==0){int tiles=(mp/16)*(np/16);
         wmma16<<<(tiles+3)/4,128>>>(da.data,db.data,dc.data,mp,np,kp);
+    }else if(id==1){
+        wmma_shared64<<<dim3((np+63)/64,(mp+63)/64),128>>>(da.data,db.data,dc.data,mp,np,kp);
     }else{
         // Row-major AB is column-major B^T A^T with M and N swapped.
         blas_check(cublasGemmEx(blas.handle,CUBLAS_OP_N,CUBLAS_OP_N,np,mp,kp,&alpha,
             db.data,CUDA_R_16F,np,da.data,CUDA_R_16F,kp,&beta,dc.data,CUDA_R_32F,np,
             CUBLAS_COMPUTE_32F,CUBLAS_GEMM_DEFAULT));
     }};
-    std::cout<<std::setprecision(9)<<"kernel,m,n,k,padded_m,padded_n,padded_k,ms,useful_gflops,executed_gflops,max_abs_error,input_quantization_max_abs,reference_quantization_max_abs\n";
-    for(int position=0;position<2;++position){int id=(position+o.order-1)%2;
+    std::cout<<std::setprecision(9)<<"kernel,m,n,k,padded_m,padded_n,padded_k,ms,useful_gflops,padded_gflops,max_abs_error,input_quantization_max_abs,reference_quantization_max_abs,wmma_work_factor\n";
+    for(int position=0;position<3;++position){int id=(position+o.order-1)%3;
         // Poison the output so missing writes (including padded tiles) are visible.
         CUDA(cudaMemset(dc.data,0xff,dc.size*sizeof(float)));
         launch(id);CUDA(cudaGetLastError());CUDA(cudaDeviceSynchronize());auto full=dc.download();
@@ -74,6 +124,10 @@ int main(int argc,char** argv){try{
         float ms=events.measure([&]{launch(id);},o.iterations);
         std::cout<<names[id]<<","<<o.m<<","<<o.n<<","<<o.k<<","<<mp<<","<<np<<","<<kp<<","<<ms
                  <<","<<2.0*o.m*o.n*o.k/(ms*1e6)<<","<<2.0*mp*np*kp/(ms*1e6)<<","<<error
-                 <<","<<input_error<<","<<reference_error<<"\n";
+                 <<","<<input_error<<","<<reference_error<<",";
+        // Estimate scheduled custom WMMA work relative to padded-problem work.
+        // cuBLAS's internal scheduling is unknown, so its field is left empty.
+        if(id!=2)std::cout<<wmma_work_factor(id==1,mp,np,kp);
+        std::cout<<"\n";
     }
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

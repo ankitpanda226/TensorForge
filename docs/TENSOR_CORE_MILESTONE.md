@@ -115,3 +115,11 @@ and limits. Shared-memory block reuse remains the next optimization.
 
 Retrieved November 29, 2026. Installed CUDA/NVIDIA headers and the actual GPU
 run remain authoritative for build and behavior verification.
+
+## Next shared-memory variant
+
+The current source adds wmma_shared64 alongside the verified direct-load kernel
+and matched cuBLAS. It is pending GPU validation. See WMMA_SHARED_MEMORY.md for
+partial-tile handling, nominal work accounting, expanded tests and the updated
+60-trial / 180-sample suite. The original job-3751 data and two-way protocol are
+preserved as historical evidence; their measured results are unchanged.

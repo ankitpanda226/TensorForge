@@ -98,13 +98,19 @@ excludes cook033/cook034.
 The batch job enables tensorforge_wmma and compares a 16×16 WMMA kernel
 with matched FP16-input/FP32-accumulation cuBLAS. It validates against a CPU
 reference made from the rounded inputs and records quantization error separately.
-Ragged shapes are zero-padded for both backends. The 40-trial sweep reports
-useful and padded throughput, and saves assembly for Tensor Core inspection.
+Ragged shapes are zero-padded for both backends. The current 60-trial suite reports useful/padded throughput and additional
+custom tile work, and saves assembly for Tensor Core inspection.
 
 Job 3751 compiled and passed all 17 checks, completing 40 trials / 80 samples.
-The custom kernel is correct but 10.74× slower than matched cuBLAS at 1024³.
-See docs/RUN_3751.md for measured results and docs/TENSOR_CORE_MILESTONE.md for
-the exact precision contract. Next is shared-memory reuse across warp tiles.
+The starting direct-load kernel is correct but 10.74× slower than matched
+cuBLAS at 1024³. See docs/RUN_3751.md and docs/TENSOR_CORE_MILESTONE.md.
+
+The next experiment adds wmma_shared64, with cooperative shared-memory staging
+and reuse across warp tiles. It retains the direct-load kernel and matched
+cuBLAS, and exposes additional zero-filled tile work. All five local test groups
+pass; the new kernel remains uncompiled/unmeasured. The next job includes 18
+CTest checks, optional memory/synchronization tooling and 60 trials / 180 rows.
+See docs/WMMA_SHARED_MEMORY.md for the design and measurement boundaries.
 
 ## Status and references
 

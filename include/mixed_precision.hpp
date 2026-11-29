@@ -16,7 +16,7 @@ inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args){
         require(std::find(seen.begin(),seen.end(),flag)==seen.end(),"duplicate option "+flag);seen.push_back(flag);
         if(flag=="--seed")o.seed=positive(args[i].c_str(),1000000);
         else if(flag=="--iterations")o.iterations=positive(args[i].c_str(),10000);
-        else if(flag=="--order")o.order=positive(args[i].c_str(),2);
+        else if(flag=="--order")o.order=positive(args[i].c_str(),3);
         else if(flag=="--case"){
             o.input_case=args[i];require(o.input_case=="random"||o.input_case=="identity"||o.input_case=="cancellation","unknown input case");
         }else throw std::runtime_error("unknown option "+flag);
@@ -24,6 +24,12 @@ inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args){
     }return o;
 }
 inline int pad16(int n){require(n>0 && n<=4096,"dimension outside supported range");return ((n+15)/16)*16;}
+inline double wmma_work_factor(bool shared64,int mp,int np,int kp){
+    require(mp>0 && np>0 && kp>0,"invalid WMMA work shape");
+    if(!shared64)return 1;
+    double scheduled_m=((mp+63)/64)*64,scheduled_n=((np+63)/64)*64,scheduled_k=((kp+31)/32)*32;
+    return scheduled_m*scheduled_n*scheduled_k/(double(mp)*np*kp);
+}
 template<class T> std::vector<T> pad_matrix(const std::vector<T>& dense,int rows,int cols,int padded_rows,int padded_cols,T zero){
     require(rows>0 && cols>0 && padded_rows>=rows && padded_cols>=cols,"invalid padding shape");
     require(dense.size()==std::size_t(rows)*cols,"padding input size");
