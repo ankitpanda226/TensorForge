@@ -12,3 +12,7 @@ headers remain authoritative. CUDA compilation has not been performed locally.
 
 - Blackwell binary/PTX compatibility and toolkit support:
   https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html
+
+- CUDA 12.6.3 WMMA API, alignment/stride and participation requirements:
+  https://docs.nvidia.com/cuda/archive/12.6.3/cuda-c-programming-guide/index.html
+  Retrieved November 29, 2026 for the experimental mixed-precision executable.

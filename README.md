@@ -15,9 +15,10 @@ The cuBLAS call swaps A/B and M/N to express C transpose in column-major storage
 The CPU oracle deliberately limits each dimension to 4096; large cubic references
 are expensive. Small and irregular shapes should pass before increasing sizes.
 
-These are SIMT FP32 kernels. Tensor Core WMMA/CuTe, cuBLASLt, MoE grouped GEMM,
-persistent scheduling, Triton, PTX and cached autotuning remain future work.
-The name describes the intended engine, not implemented Tensor Core support.
+The validated FP32 engine uses SIMT kernels. A separate experimental WMMA
+FP16-input/FP32-accumulation executable is now written and pending GPU validation;
+see docs/TENSOR_CORE_MILESTONE.md. CuTe, cuBLASLt, MoE grouped GEMM, persistent
+scheduling, Triton, PTX optimization and cached autotuning remain future work.
 
 ## Local checks (Mac or Linux, no CUDA required)
 
@@ -82,7 +83,7 @@ measurement. Use `--kernel auto` for selection, or the default `--kernel all` to
 compare all candidates and the auto alias. CSV rows expose the implementation.
 This is a fixed heuristic, not a persistent autotuner.
 
-The next job evaluates the original ten shapes and ten disjoint held-out shapes
+Job 3750 evaluated the original ten shapes and ten disjoint held-out shapes
 in separate profiles. Six trials per shape rotate all six kernel starting
 positions, producing 120 processes / 720 samples. Summaries report medians,
 spread and selection regret against the custom-kernel oracle. See
@@ -91,6 +92,18 @@ docs/SHAPE_SELECTION.md and docs/BENCHMARK_SUITE.md. Job 3750 compiled and passe
 shapes, with 8.64% and 15.49% latency penalties on its two misses. See
 docs/RUN_3750.md for results, timing spread and evidence limits. The job defaults to t4 and
 excludes cook033/cook034.
+
+## Tensor Core milestone prepared
+
+The next batch job enables tensorforge_wmma and compares a 16×16 WMMA kernel
+with matched FP16-input/FP32-accumulation cuBLAS. It validates against a CPU
+reference made from the rounded inputs and records quantization error separately.
+Ragged shapes are zero-padded for both backends. The 40-trial sweep reports
+useful and padded throughput, and saves assembly for Tensor Core inspection.
+
+All five local test groups pass. The new CUDA source remains uncompiled and
+unmeasured until the next T4 job. See docs/TENSOR_CORE_MILESTONE.md for exact
+precision, tolerance, cases, resource rationale and expected artifacts.
 
 ## Status and references
 

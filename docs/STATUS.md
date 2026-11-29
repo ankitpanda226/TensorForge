@@ -106,3 +106,17 @@ for page references and differences. Batch scripts now keep nounset disabled
 through profile/module setup and bound CPU-library threads to the allocation.
 These shell edits are locally checked; execution on COOK remains pending the
 next actual workload, with no extra GPU job requested solely for this review.
+
+## Tensor Core milestone prepared locally
+
+Added a separate opt-in WMMA executable: FP16 inputs, FP32 accumulation/output,
+16×16 warp tiles and zero-padded ragged dimensions. It compares against matched
+cuBLAS and a double-accumulation reference using the exact rounded inputs.
+Quantization error is reported separately from implementation error. Added
+identity/cancellation/padding checks and a 40-trial / 80-sample matched benchmark.
+Assembly and compiler resource output will be saved on COOK when available.
+
+All five local CTest groups passed; shell/whitespace checks passed. The WMMA
+CUDA source has not yet compiled or executed on a GPU. The next job requests
+one T4 for Tensor Core capability, per the professor-guide resource preference.
+See TENSOR_CORE_MILESTONE.md. Existing FP32 reports apply to their snapshots.

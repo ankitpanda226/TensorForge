@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=tensorforge-sweep
+#SBATCH --job-name=tensorforge-wmma
 #SBATCH --nodes=1
 #SBATCH --partition=t4
 #SBATCH --exclude=cook033,cook034
@@ -34,13 +34,17 @@ srun --ntasks=1 nvidia-smi > "$RUN/gpus.txt"
 srun --ntasks=1 nvidia-smi topo -m > "$RUN/topology.txt"
 find kernels include tests scripts config CMakeLists.txt cook.sbatch -type f -print0 | sort -z | xargs -0 sha256sum > "$RUN/source-sha256.txt"
 # native requires CMake >=3.24; set CUDA_ARCHITECTURES=61/75/etc. only after checking the assigned GPU.
-cmake -S . -B build-gpu -DENABLE_CUDA=ON -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B build-gpu -DENABLE_CUDA=ON -DENABLE_WMMA=ON -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CUDA_ARCHITECTURES="${CUDA_ARCHITECTURES:-native}" 2>&1 | tee "$RUN/configure.txt"
 cmake --build build-gpu --parallel "${SLURM_CPUS_PER_TASK:-4}" 2>&1 | tee "$RUN/build.txt"
 srun --ntasks=1 ctest --test-dir build-gpu --output-on-failure 2>&1 | tee "$RUN/tests.txt"
 srun --ntasks=1 ./build-gpu/tensorforge 256 256 256 > "$RUN/benchmark.csv"
-srun --ntasks=1 python3 scripts/benchmark_suite.py --executable ./build-gpu/tensorforge \
-  --output "$RUN/selection-train" --shape-set train --trials 6 --iterations 50 2>&1 | tee "$RUN/selection-train-progress.txt"
-srun --ntasks=1 python3 scripts/benchmark_suite.py --executable ./build-gpu/tensorforge \
-  --output "$RUN/selection-heldout" --shape-set heldout --trials 6 --iterations 50 2>&1 | tee "$RUN/selection-heldout-progress.txt"
+# Preserve assembly for the custom binary when the toolkit supplies cuobjdump.
+if command -v cuobjdump >/dev/null; then
+  cuobjdump --dump-sass ./build-gpu/tensorforge_wmma > "$RUN/wmma-sass.txt"
+  grep -E 'HMMA|MMA\.' "$RUN/wmma-sass.txt" > "$RUN/wmma-matrix-instructions.txt" || true
+fi
+srun --ntasks=1 ./build-gpu/tensorforge_wmma 256 256 256 > "$RUN/wmma-smoke.csv"
+srun --ntasks=1 python3 scripts/wmma_suite.py --executable ./build-gpu/tensorforge_wmma \
+  --output "$RUN/wmma-sweep" --trials 4 --iterations 50 2>&1 | tee "$RUN/wmma-progress.txt"
 date -u +%FT%TZ > "$RUN/end-utc.txt"

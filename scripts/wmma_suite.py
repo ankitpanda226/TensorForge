@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Repeated, matched-precision WMMA/cuBLAS benchmark for allocated Tensor Core GPUs."""
+import argparse
+import csv
+import hashlib
+import io
+import json
+import math
+from pathlib import Path
+import random
+import statistics
+import subprocess
+from benchmark_suite import SHAPES, now, save_json, quantile
+
+KERNELS=('wmma16','cublas_fp16_fp32')
+HEADER=('kernel','m','n','k','padded_m','padded_n','padded_k','ms','useful_gflops',
+        'executed_gflops','max_abs_error','input_quantization_max_abs','reference_quantization_max_abs')
+FIELDS=('trial','seed','iterations','order')+HEADER
+
+def parse_output(text,shape):
+    reader=csv.DictReader(io.StringIO(text))
+    if tuple(reader.fieldnames or ())!=HEADER:raise ValueError('unexpected mixed-precision CSV header')
+    rows=list(reader)
+    if len(rows)!=2 or sorted(r['kernel'] for r in rows)!=sorted(KERNELS):
+        raise ValueError('missing/duplicate WMMA or matched cuBLAS result')
+    padded=tuple(((size+15)//16)*16 for size in shape)
+    for row in rows:
+        if tuple(int(row[k]) for k in ('m','n','k'))!=tuple(shape):raise ValueError('logical shape mismatch')
+        if tuple(int(row[k]) for k in ('padded_m','padded_n','padded_k'))!=padded:raise ValueError('padded shape mismatch')
+        for key in HEADER[7:]:
+            row[key]=float(row[key])
+            if not math.isfinite(row[key]) or row[key]<0:raise ValueError('invalid numeric result: '+key)
+        if row['ms']<=0:raise ValueError('nonpositive timing')
+        for key,work in (('useful_gflops',math.prod(shape)),('executed_gflops',math.prod(padded))):
+            if not math.isclose(row[key],2*work/(row['ms']*1e6),rel_tol=1e-4):
+                raise ValueError('throughput inconsistent with dimensions/timing')
+    for key in ('input_quantization_max_abs','reference_quantization_max_abs'):
+        if rows[0][key]!=rows[1][key]:raise ValueError('baselines did not report identical quantization metrics')
+    return rows
+
+def summarize(rows):
+    groups={}
+    for row in rows:
+        key=tuple(int(row[x]) for x in ('m','n','k'))+(row['kernel'],)
+        groups.setdefault(key,[]).append(row)
+    result=[]
+    for (m,n,k,kernel),samples in sorted(groups.items()):
+        times=[float(r['ms']) for r in samples];median=statistics.median(times)
+        mp,np,kp=tuple(((size+15)//16)*16 for size in (m,n,k))
+        result.append(dict(m=m,n=n,k=k,kernel=kernel,trials=len(samples),
+            padded_m=mp,padded_n=np,padded_k=kp,padding_work_ratio=mp*np*kp/(m*n*k),
+            median_ms=median,min_ms=min(times),p25_ms=quantile(times,.25),p75_ms=quantile(times,.75),max_ms=max(times),
+            useful_gflops=2*m*n*k/(median*1e6),executed_gflops=2*mp*np*kp/(median*1e6),
+            max_abs_error=max(float(r['max_abs_error']) for r in samples),
+            input_quantization_max_abs=max(float(r['input_quantization_max_abs']) for r in samples),
+            reference_quantization_max_abs=max(float(r['reference_quantization_max_abs']) for r in samples)))
+    for row in result:
+        baseline=next(r for r in result if (r['m'],r['n'],r['k'])==(row['m'],row['n'],row['k']) and r['kernel']=='cublas_fp16_fp32')
+        row['fraction_of_cublas_throughput']=baseline['median_ms']/row['median_ms']
+    return result
+
+def run_suite(executable,destination,trials=4,iterations=50,shapes=SHAPES,timeout=120):
+    if not 1<=trials<=100 or not 1<=iterations<=10000:raise ValueError('invalid trials/iterations')
+    if not shapes or any(len(s)!=3 or any(not 1<=x<=4096 for x in s) for s in shapes):raise ValueError('invalid shapes')
+    executable=Path(executable).resolve()
+    if not executable.is_file():raise FileNotFoundError(executable)
+    destination=Path(destination);destination.mkdir(parents=True,exist_ok=False)
+    raw=destination/'raw';raw.mkdir()
+    tasks=[dict(shape=list(s),trial=trial,seed=2000+trial,order=(trial-1)%2+1) for s in shapes for trial in range(1,trials+1)]
+    random.Random(20261129).shuffle(tasks)
+    manifest=dict(status='running',start_utc=now(),completed_trials=0,tasks=tasks,kernels=KERNELS,
+        executable=str(executable),executable_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
+        iterations=iterations,shuffle_seed=20261129,
+        precision='FP16 inputs, FP32 accumulation/output; matched padded dimensions',
+        reference='double accumulation of FP16-roundtripped inputs',
+        validation_atol=5e-4,validation_rtol=3e-3,
+        timing='CUDA events; padding, conversion, transfer and CPU reference excluded')
+    save_json(destination/'manifest.json',manifest)
+    samples=[]
+    try:
+        with (destination/'trials.csv').open('w',newline='') as stream:
+            writer=csv.DictWriter(stream,fieldnames=FIELDS);writer.writeheader();stream.flush()
+            for index,task in enumerate(tasks,1):
+                command=[str(executable),*map(str,task['shape']),'--seed',str(task['seed']),
+                         '--order',str(task['order']),'--iterations',str(iterations)]
+                label='%03d_%s_trial%d'%(index,'x'.join(map(str,task['shape'])),task['trial'])
+                try:completed=subprocess.run(command,text=True,capture_output=True,timeout=timeout)
+                except subprocess.TimeoutExpired as error:
+                    for suffix,value in (('stdout.csv',error.stdout),('stderr.log',error.stderr)):
+                        if isinstance(value,bytes):value=value.decode(errors='replace')
+                        (raw/(label+'.'+suffix)).write_text(value or '')
+                    raise RuntimeError('trial timed out: '+label) from error
+                (raw/(label+'.stdout.csv')).write_text(completed.stdout)
+                (raw/(label+'.stderr.log')).write_text(completed.stderr)
+                save_json(raw/(label+'.json'),dict(command=command,returncode=completed.returncode))
+                if completed.returncode:raise RuntimeError('trial failed (exit %d): %s'%(completed.returncode,label))
+                for result in parse_output(completed.stdout,task['shape']):
+                    row=dict(trial=task['trial'],seed=task['seed'],iterations=iterations,order=task['order']);row.update(result)
+                    writer.writerow(row);samples.append(row)
+                stream.flush();manifest['completed_trials']=index;save_json(destination/'manifest.json',manifest)
+                print('Completed WMMA %d/%d: %s'%(index,len(tasks),label),flush=True)
+        result=summarize(samples)
+        with (destination/'summary.csv').open('w',newline='') as stream:
+            writer=csv.DictWriter(stream,fieldnames=list(result[0]));writer.writeheader();writer.writerows(result)
+        manifest.update(status='complete',end_utc=now());save_json(destination/'manifest.json',manifest)
+        return result
+    except BaseException as error:
+        manifest.update(status='failed',end_utc=now(),error=str(error));save_json(destination/'manifest.json',manifest)
+        raise
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--executable',required=True,type=Path);parser.add_argument('--output',required=True,type=Path)
+    parser.add_argument('--trials',type=int,default=4);parser.add_argument('--iterations',type=int,default=50)
+    args=parser.parse_args();run_suite(args.executable,args.output,args.trials,args.iterations)
+if __name__=='__main__':main()
