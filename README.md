@@ -128,3 +128,16 @@ See docs/COOK_GUIDE_REVIEW.md for the reviewed cluster practices, source page
 references, resource-selection reasons and shell setup adjustments. User-operated SSH with optional key
 convenience remains the selected workflow. Native CUDA jobs use the verified compiler
 environment, with all computation inside Slurm and GPU visibility left intact.
+
+## Profiler-tool discovery
+
+From your local TensorForge Terminal:
+
+```bash
+ssh -F config/ssh_config cook-gpu 'bash -s' < scripts/inspect-gpu-tools.sh
+```
+
+This loads the native CUDA/Python environment and inspects module listings,
+Nsight Compute/Compute Sanitizer paths and version output. It runs no GPU target,
+requests no GPU, installs nothing and changes no persistent remote files.
+A found profiler still needs an allocated test of performance-counter access.
