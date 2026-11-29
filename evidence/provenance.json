@@ -1,0 +1,219 @@
+[
+  {
+    "job": "3749",
+    "snapshot": "20261129T084753Z-2088168",
+    "source": "results/remote/20261129T084753Z-2088168/results/cook-3749/sweep/summary.csv",
+    "published": "evidence/run-3749/sweep/summary.csv",
+    "sha256": "dcdd19c190d65c10aa251f96b8ce47c20ff043240ea5ef2bc539586d94c7e147"
+  },
+  {
+    "job": "3749",
+    "snapshot": "20261129T084753Z-2088168",
+    "source": "results/remote/20261129T084753Z-2088168/results/cook-3749/sweep/trials.csv",
+    "published": "evidence/run-3749/sweep/trials.csv",
+    "sha256": "7506da68a570141c40749aa62278cc31e3ed1e04b6a70b9ece30b1f02d38cbcc"
+  },
+  {
+    "job": "3749",
+    "snapshot": "20261129T084753Z-2088168",
+    "source": "results/remote/20261129T084753Z-2088168/results/cook-3749/sweep/manifest.json",
+    "published": "evidence/run-3749/sweep/manifest.json",
+    "sha256": "715d202001a9af218483e41df93947aea75db797cf6f5da5aabfe7987700a1ca"
+  },
+  {
+    "job": "3749",
+    "snapshot": "20261129T084753Z-2088168",
+    "source": "results/remote/20261129T084753Z-2088168/results/cook-3749/tests.txt",
+    "published": "evidence/run-3749/tests.txt",
+    "sha256": "a17b7ce421ee2a0001defc28f8801bf4b5611ea9d3fd49c6c49ecefc20eccc95"
+  },
+  {
+    "job": "3749",
+    "snapshot": "20261129T084753Z-2088168",
+    "source": "results/remote/20261129T084753Z-2088168/results/cook-3749/exit-code.txt",
+    "published": "evidence/run-3749/exit-code.txt",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  {
+    "job": "3750",
+    "snapshot": "20261129T090051Z-2088592",
+    "source": "results/remote/20261129T090051Z-2088592/results/cook-3750/selection-heldout/summary.csv",
+    "published": "evidence/run-3750/selection-heldout/summary.csv",
+    "sha256": "4affb10475983683479e13422a561b39cb4d7c3a21fbdba50362f30cefdb9ef6"
+  },
+  {
+    "job": "3750",
+    "snapshot": "20261129T090051Z-2088592",
+    "source": "results/remote/20261129T090051Z-2088592/results/cook-3750/selection-heldout/trials.csv",
+    "published": "evidence/run-3750/selection-heldout/trials.csv",
+    "sha256": "4ac33cecc36c54584c7a04492e96732888624506a50a0bd895a4e4d1108d428a"
+  },
+  {
+    "job": "3750",
+    "snapshot": "20261129T090051Z-2088592",
+    "source": "results/remote/20261129T090051Z-2088592/results/cook-3750/selection-heldout/manifest.json",
+    "published": "evidence/run-3750/selection-heldout/manifest.json",
+    "sha256": "bc585f2f6ab1c5f1950c59ddc87fca413da0ed0db57fa9da2ebc981b6884e928"
+  },
+  {
+    "job": "3750",
+    "snapshot": "20261129T090051Z-2088592",
+    "source": "results/remote/20261129T090051Z-2088592/results/cook-3750/tests.txt",
+    "published": "evidence/run-3750/tests.txt",
+    "sha256": "9bd3ad982e808866355a5caa60976b147ecedac31d947efaf4bb54c3d1cc8fbb"
+  },
+  {
+    "job": "3750",
+    "snapshot": "20261129T090051Z-2088592",
+    "source": "results/remote/20261129T090051Z-2088592/results/cook-3750/exit-code.txt",
+    "published": "evidence/run-3750/exit-code.txt",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  {
+    "job": "3752",
+    "snapshot": "20261129T094132Z-2089733",
+    "source": "results/remote/20261129T094132Z-2089733/results/cook-3752/wmma-sweep/summary.csv",
+    "published": "evidence/run-3752/wmma-sweep/summary.csv",
+    "sha256": "e22b278c07574a9099826f5dca0c0e9e0a5867ff14afdb8477be982566ea3ba7"
+  },
+  {
+    "job": "3752",
+    "snapshot": "20261129T094132Z-2089733",
+    "source": "results/remote/20261129T094132Z-2089733/results/cook-3752/wmma-sweep/trials.csv",
+    "published": "evidence/run-3752/wmma-sweep/trials.csv",
+    "sha256": "4e2e83a282839f1da3c5bc00b74dd7f488d11859624dd56d60f335b18281d575"
+  },
+  {
+    "job": "3752",
+    "snapshot": "20261129T094132Z-2089733",
+    "source": "results/remote/20261129T094132Z-2089733/results/cook-3752/wmma-sweep/manifest.json",
+    "published": "evidence/run-3752/wmma-sweep/manifest.json",
+    "sha256": "26e36ff1cade9a17263c1d6cbc84f9dcc58b16c91d482588cc55cefcf0891a6a"
+  },
+  {
+    "job": "3752",
+    "snapshot": "20261129T094132Z-2089733",
+    "source": "results/remote/20261129T094132Z-2089733/results/cook-3752/tests.txt",
+    "published": "evidence/run-3752/tests.txt",
+    "sha256": "1d839c62fb429d6c513a312453e4c607c1a37ff84e909dcb2bbd0c5c9b820fd1"
+  },
+  {
+    "job": "3752",
+    "snapshot": "20261129T094132Z-2089733",
+    "source": "results/remote/20261129T094132Z-2089733/results/cook-3752/exit-code.txt",
+    "published": "evidence/run-3752/exit-code.txt",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/tests.txt",
+    "published": "evidence/run-3753/tests.txt",
+    "sha256": "47480056825d5dc92e1ae89c7f030067340ef9e6acb6b54469dc6c624a59f27d"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/exit-code.txt",
+    "published": "evidence/run-3753/exit-code.txt",
+    "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/memcheck-65-63-17.txt",
+    "published": "evidence/run-3753/memcheck-65-63-17.txt",
+    "sha256": "3b1328853551e926d83d9efe78ca83cdbdb8454901ce4b9efdfad789f0f63882"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/memcheck-127-129-33.txt",
+    "published": "evidence/run-3753/memcheck-127-129-33.txt",
+    "sha256": "29f8f1ef7041a36f0ca3c93e7629ef3a4b3d88a2e49f857eca1cc375f3a7e5fa"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/racecheck-65-63-17.txt",
+    "published": "evidence/run-3753/racecheck-65-63-17.txt",
+    "sha256": "b7a285d6df84a97c961c7519729556c3d6c9b496d667fd9727ebd55b67b48d4e"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/racecheck-127-129-33.txt",
+    "published": "evidence/run-3753/racecheck-127-129-33.txt",
+    "sha256": "41f958e078f1f6a7f7e9dcecfdce8cde9685ec3f91b0fe9e85cc09c7426e8261"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/synccheck-65-63-17.txt",
+    "published": "evidence/run-3753/synccheck-65-63-17.txt",
+    "sha256": "1484aa565bb05f99045e973f8f1eb05787c5ccc98ff2dd567b0f7f9ada512753"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/synccheck-127-129-33.txt",
+    "published": "evidence/run-3753/synccheck-127-129-33.txt",
+    "sha256": "95f846fe9d612c40d1428042b1402e300433700267568ce7172778d17321be85"
+  },
+  {
+    "job": "3753",
+    "snapshot": "20261129T103057Z-2090772",
+    "source": "results/remote/20261129T103057Z-2090772/results/cook-3753/wmma16-512-ncu.txt",
+    "published": "evidence/run-3753/wmma16-512-ncu.txt",
+    "sha256": "5b9723146cf5afd466ab47f8f983548febe365a3ec1295ec8e27796c249da067"
+  },
+  {
+    "job": "3754",
+    "snapshot": "20261129T103918Z-2091151",
+    "source": "results/remote/20261129T103918Z-2091151/results/cook-3754/wmma-heldout/summary.csv",
+    "published": "evidence/run-3754/wmma-heldout/summary.csv",
+    "sha256": "cb80773b8cdbf88646c6ab4cdaf7ac6c18fa666fbdd9988221d62fc1e232d965"
+  },
+  {
+    "job": "3754",
+    "snapshot": "20261129T103918Z-2091151",
+    "source": "results/remote/20261129T103918Z-2091151/results/cook-3754/wmma-heldout/trials.csv",
+    "published": "evidence/run-3754/wmma-heldout/trials.csv",
+    "sha256": "d7917d5d023807e6696e01fe668ff58cb9934cdca9a1a91bc3b10c657c5335fb"
+  },
+  {
+    "job": "3754",
+    "snapshot": "20261129T103918Z-2091151",
+    "source": "results/remote/20261129T103918Z-2091151/results/cook-3754/wmma-heldout/manifest.json",
+    "published": "evidence/run-3754/wmma-heldout/manifest.json",
+    "sha256": "1ad333d326e78422b1cc52186241bd9cf65f40607997350bdeb0081e93ee424b"
+  },
+  {
+    "job": "3754",
+    "snapshot": "20261129T103918Z-2091151",
+    "source": "results/remote/20261129T103918Z-2091151/results/cook-3754/tests.txt",
+    "published": "evidence/run-3754/tests.txt",
+    "sha256": "8e2ca890c676c7a4cd79b306c3c992aa4856c501e85c762fccc4b185af280267"
+  },
+  {
+    "job": "3754",
+    "snapshot": "20261129T103918Z-2091151",
+    "source": "results/remote/20261129T103918Z-2091151/results/cook-3754/exit-code.txt",
+    "published": "evidence/run-3754/exit-code.txt",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  {
+    "job": "3754",
+    "snapshot": "20261129T103918Z-2091151",
+    "source": "results/remote/20261129T103918Z-2091151/results/cook-3754/wmma-memcheck.txt",
+    "published": "evidence/run-3754/wmma-memcheck.txt",
+    "sha256": "fb9f6a8bcc2b71be9bb356c843e076b1fc1df469b6356ecf2e4047d1d4deb4d6"
+  },
+  {
+    "job": "3754",
+    "snapshot": "20261129T103918Z-2091151",
+    "source": "results/remote/20261129T103918Z-2091151/results/cook-3754/wmma-synccheck.txt",
+    "published": "evidence/run-3754/wmma-synccheck.txt",
+    "sha256": "a688a6fc6c7fab890c5d204710535ef2474bf40d1e6760e2a14d520911f1d5d2"
+  }
+]

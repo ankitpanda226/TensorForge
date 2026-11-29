@@ -1,0 +1,569 @@
+{
+  "status": "complete",
+  "start_utc": "2026-11-29T08:47:42.263932+00:00",
+  "executable": "/nfs/cook-home/ankitpanda/gpu-projects/TensorForge/runs/20261129T084753Z-2088168/build-gpu/tensorforge",
+  "executable_sha256": "daf87d763a7acc6e0b5ce80adc31cf28eb45439f2a7fd3c686727e6e811a50c2",
+  "shuffle_seed": 20261129,
+  "kernels": [
+    "naive",
+    "tiled16",
+    "tiled32",
+    "register64",
+    "cublas"
+  ],
+  "tasks": [
+    {
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        512,
+        512,
+        512
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        1024,
+        256
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        1024,
+        256
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        64
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        257,
+        255,
+        65
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        64,
+        256
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        128,
+        128,
+        128
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        1024
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        64,
+        256
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        1024,
+        256
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        512,
+        512,
+        512
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        128,
+        128,
+        128
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        257,
+        255,
+        65
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        127,
+        129,
+        33
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        64,
+        256
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        128,
+        128,
+        128
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        64,
+        256
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        257,
+        255,
+        65
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        1024
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        127,
+        129,
+        33
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        64
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        1024,
+        256
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        127,
+        129,
+        33
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        1024
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        64,
+        256
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        257,
+        255,
+        65
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        512,
+        512,
+        512
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        64
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        128,
+        128,
+        128
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        257,
+        255,
+        65
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        128,
+        128,
+        128
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        1024
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        1024
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        512,
+        512,
+        512
+      ],
+      "trial": 5,
+      "seed": 1005,
+      "order": 5,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        127,
+        129,
+        33
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        64
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "trial": 1,
+      "seed": 1001,
+      "order": 1,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        512,
+        512,
+        512
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        1024,
+        256
+      ],
+      "trial": 4,
+      "seed": 1004,
+      "order": 4,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        127,
+        129,
+        33
+      ],
+      "trial": 3,
+      "seed": 1003,
+      "order": 3,
+      "iterations": 50
+    },
+    {
+      "shape": [
+        64,
+        64,
+        64
+      ],
+      "trial": 2,
+      "seed": 1002,
+      "order": 2,
+      "iterations": 50
+    }
+  ],
+  "completed_trials": 50,
+  "timing": "CUDA events; each sample averages iterations after 3 warmup calls",
+  "end_utc": "2026-11-29T08:48:26.549211+00:00"
+}

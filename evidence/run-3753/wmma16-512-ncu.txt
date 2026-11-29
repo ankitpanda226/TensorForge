@@ -1,0 +1,10 @@
+==PROF== Connected to process 196950 (/nfs/cook-home/ankitpanda/gpu-projects/TensorForge/runs/20261129T103057Z-2090772/build-gpu/tensorforge_wmma)
+device=Tesla T4 compute=7.5
+input=fp16 accumulation=fp32 seed=1 iterations=1 order=1 case=random padded=512x512x512
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+kernel,m,n,k,padded_m,padded_n,padded_k,ms,useful_gflops,padded_gflops,max_abs_error,input_quantization_max_abs,reference_quantization_max_abs,wmma_work_factor
+wmma16,512,512,512,512,512,512,0.489407986,548.490142,548.490142,1.43051147e-05,0.000122070312,0.00236058235,1
+wmma_shared64,512,512,512,512,512,512,0.155744001,1723.56851,1723.56851,1.43051147e-05,0.000122070312,0.00236058235,1
+cublas_fp16_fp32,512,512,512,512,512,512,0.0495680012,5415.4989,5415.4989,7.62939453e-06,0.000122070312,0.00236058235,
+==PROF== Disconnected from process 196950
+srun: error: cook053: task 0: Exited with exit code 1
