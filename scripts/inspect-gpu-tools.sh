@@ -6,6 +6,9 @@ set +u
 . /etc/profile
 module purge
 module load cuda/12.6.3 python/3.10.21
+if [ -f "$HOME/.local/opt/cook-gpu-tools/cuda-12.6.3/env.sh" ]; then
+    source "$HOME/.local/opt/cook-gpu-tools/cuda-12.6.3/env.sh"
+fi
 module list 2>&1
 printf '\nAvailable modules (for profiler-specific packages):\n'
 module -t avail 2>&1

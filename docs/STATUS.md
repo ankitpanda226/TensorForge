@@ -166,3 +166,11 @@ User-supplied output showed SSH_OK for the project configuration with BatchMode
 on after key creation/public-key installation/agent loading. User-operated
 uploads and jobs remain the chosen workflow. No warning suppression or server
 SSH configuration change was made.
+
+## Standalone tool setup prepared
+
+User metadata inspection found neither Nsight Compute nor Compute Sanitizer in
+the inspected shared paths. A user-directory extraction script is prepared from
+NVIDIA's CUDA 12.6.3 archive manifest. Both archive hashes and executable paths
+were verified locally. Remote installation, sanitizer execution and profiler
+counter access remain pending. See GPU_TOOLS.md.
