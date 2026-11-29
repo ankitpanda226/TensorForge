@@ -18,7 +18,7 @@ inline BenchmarkOptions parse_benchmark_options(const std::vector<std::string>& 
         seen.push_back(flag);
         if(flag=="--seed")options.seed=positive(args[i].c_str(),1000000);
         else if(flag=="--iterations")options.iterations=positive(args[i].c_str(),10000);
-        else if(flag=="--order")options.order=positive(args[i].c_str(),4);
+        else if(flag=="--order")options.order=positive(args[i].c_str(),5);
         else throw std::runtime_error("unknown option "+flag);
         ++i;
     }

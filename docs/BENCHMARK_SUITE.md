@@ -3,9 +3,9 @@
 ## Scope
 
 The first GPU milestone measured a single 256³ GEMM in job 3742. This suite
-prepares the next experiment before choosing a kernel optimization. It uses the
-same naive/tiled16/tiled32/cuBLAS FP32 implementations; no new performance
-results or Tensor Core features are claimed.
+produced the first repeated baseline in job 3748 (see RUN_3748.md). The next
+experiment adds a register-tiled64 FP32 kernel alongside naive, tiled16, tiled32
+and cuBLAS. No speedup for the new kernel or Tensor Core support is claimed.
 
 Default shapes (M,N,K):
 
@@ -15,8 +15,8 @@ Default shapes (M,N,K):
 - Wide: 64×1024×256.
 - Long reduction: 64×64×1024.
 
-Five separate executable trials per shape produce 50 processes and 200 kernel
-samples. Each trial uses a recorded input seed, rotates the four-kernel order
+Five separate executable trials per shape produce 50 processes and 250 kernel
+samples. Each trial uses a recorded input seed, rotates the five-kernel order
 and averages 50 CUDA-event iterations following three warmup calls per kernel.
 Shapes/trials are shuffled with a fixed seed; the exact task order is saved.
 CPU double-accumulation correctness checks precede timing every implementation.
@@ -51,7 +51,7 @@ CLI controls are also available for targeted runs:
 ./build-gpu/tensorforge 257 255 65 --seed 1001 --iterations 50 --order 3
 ```
 
-Order is 1–4, seed 1–1000000 and iterations 1–10000. Default invocation and
+Order is 1–5, seed 1–1000000 and iterations 1–10000. Default invocation and
 three-dimensional invocations remain compatible with the original smoke job.
 
 ## Execution and interpretation
@@ -70,4 +70,7 @@ They do not establish cached autotuning or broad superiority over cuBLAS.
 Local CTest verifies CLI parsing, aggregation, rotated/renamed mock workflow,
 and preservation of failed trials. Mock-executable test data only live in
 temporary test directories, and never become measured performance artifacts.
-CUDA compilation, GPU correctness and the actual sweep remain pending.
+The four-kernel version compiled, passed eight CTest checks and completed all
+50 trials in job 3748. The new five-kernel version (including register64) remains
+pending CUDA compilation, GPU correctness and measurement. The five trial
+rotations now cover every possible cyclic starting position once per shape.

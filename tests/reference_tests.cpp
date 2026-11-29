@@ -7,7 +7,7 @@ int main() { try {
     require(rejected,"invalid shape accepted");
     auto options=parse_benchmark_options({"31","17","65","--seed","19","--iterations","50","--order","4"});
     require(options.m==31 && options.n==17 && options.k==65 && options.seed==19 && options.iterations==50 && options.order==4,"benchmark option parsing");
-    for(const auto& args:std::vector<std::vector<std::string>>{{"1"},{"--seed"},{"--iterations","0"},{"--order","5"},{"--seed","1","--seed","2"},{"--unknown","1"}}){
+    for(const auto& args:std::vector<std::vector<std::string>>{{"1"},{"--seed"},{"--iterations","0"},{"--order","6"},{"--seed","1","--seed","2"},{"--unknown","1"}}){
         bool bad=false;try{parse_benchmark_options(args);}catch(const std::exception&){bad=true;}require(bad,"invalid benchmark args accepted");
     }
     std::cout<<"TensorForge reference tests passed\n";

@@ -56,15 +56,27 @@ comes from config/project-name instead. Each project's workflow regression
 fixture executes from a timestamped folder with spaces in its parent path.
 The correction is shared across all three projects.
 
-## Next milestone prepared locally
+## Verified repeated benchmark — job 3748
 
-Added CLI seed/iteration/order controls and a 10-shape benchmark harness with
-five trials per shape, varied inputs, randomized task order and rotated kernel
-order. The harness preserves failed trials and reports medians/interquartile
-spread only after complete success. Three local CTest groups passed, including
-reference/CLI checks, benchmark orchestration and remote workflow. Bash syntax
-and Git whitespace checks passed.
+The CLI/timing changes compiled and all eight CTest checks passed on Tesla T4.
+The sweep manifest is complete: 50 process trials, 200 unique kernel samples,
+40 summary rows, exit code 0. Source hashes matched the local source before the
+next optimization. All numeric summaries were independently recomputed from
+trials.csv. See RUN_3748.md for medians/spread and limits. cuBLAS had the lowest
+median latency on 8/10 shapes.
 
-This updated CUDA source and the full sweep remain uncompiled/unmeasured on
-COOK. The earlier job 3742 results apply to its preserved source snapshot.
-The next allocation uses t4 and excludes cook033/cook034. See BENCHMARK_SUITE.md.
+## Next optimization prepared locally
+
+Added register64, an FP32 SIMT kernel using 64×64 output blocks, K tiles of 16,
+256 threads and 4×4 accumulators per thread. Shared A is padded, and per-thread
+shared-memory loads feed multiple FMAs. The GPU correctness cases include
+partial 64×64 output tiles and partial K tiles. They have not yet executed for
+this kernel. The next five-kernel suite runs 50 trials and 250 samples, with all
+five cyclic starting positions represented once per shape. Build output will
+include ptxas register/spill information.
+
+Updated CLI validation, harness/failure/summary tests and remote workflow passed
+three local CTest groups. Bash syntax and Git whitespace checks passed.
+The new CUDA kernel remains uncompiled/unmeasured on COOK. The next allocation
+uses t4 and excludes cook033/cook034. Tensor Core and other roadmap features
+remain unimplemented.

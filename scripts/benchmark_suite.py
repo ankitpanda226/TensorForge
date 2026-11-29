@@ -13,7 +13,7 @@ import statistics
 import subprocess
 import time
 
-KERNELS = ('naive', 'tiled16', 'tiled32', 'cublas')
+KERNELS = ('naive', 'tiled16', 'tiled32', 'register64', 'cublas')
 SHAPES = ((64,64,64), (128,128,128), (256,256,256), (512,512,512),
           (1024,1024,1024), (127,129,33), (257,255,65),
           (1024,64,256), (64,1024,256), (64,64,1024))
@@ -93,12 +93,12 @@ def run_suite(executable, destination, trials=5, iterations=50, shapes=SHAPES,
     raw = destination/'raw'
     raw.mkdir()
     tasks = [dict(shape=list(shape),trial=trial,seed=1000+trial,
-                  order=(trial-1)%4+1,iterations=iterations)
+                  order=(trial-1)%len(KERNELS)+1,iterations=iterations)
              for shape in shapes for trial in range(1,trials+1)]
     random.Random(shuffle_seed).shuffle(tasks)
     manifest = dict(status='running',start_utc=now(),executable=str(executable),
         executable_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
-        shuffle_seed=shuffle_seed,tasks=tasks,completed_trials=0,
+        shuffle_seed=shuffle_seed,kernels=list(KERNELS),tasks=tasks,completed_trials=0,
         timing='CUDA events; each sample averages iterations after 3 warmup calls')
     manifest_path = destination/'manifest.json'
     save_json(manifest_path, manifest)
