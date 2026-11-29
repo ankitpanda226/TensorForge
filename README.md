@@ -15,9 +15,9 @@ The cuBLAS call swaps A/B and M/N to express C transpose in column-major storage
 The CPU oracle deliberately limits each dimension to 4096; large cubic references
 are expensive. Small and irregular shapes should pass before increasing sizes.
 
-The validated FP32 engine uses SIMT kernels. A separate experimental WMMA
-FP16-input/FP32-accumulation executable is now written and pending GPU validation;
-see docs/TENSOR_CORE_MILESTONE.md. CuTe, cuBLASLt, MoE grouped GEMM, persistent
+The validated FP32 engine uses SIMT kernels. A separate WMMA FP16-input/FP32-accumulation executable passed GPU validation
+in job 3751, with HMMA instructions confirmed in disassembly. Its large-matrix
+performance remains well behind matched cuBLAS; see docs/RUN_3751.md. CuTe, cuBLASLt, MoE grouped GEMM, persistent
 scheduling, Triton, PTX optimization and cached autotuning remain future work.
 
 ## Local checks (Mac or Linux, no CUDA required)
@@ -93,17 +93,18 @@ shapes, with 8.64% and 15.49% latency penalties on its two misses. See
 docs/RUN_3750.md for results, timing spread and evidence limits. The job defaults to t4 and
 excludes cook033/cook034.
 
-## Tensor Core milestone prepared
+## Verified first Tensor Core path
 
-The next batch job enables tensorforge_wmma and compares a 16×16 WMMA kernel
+The batch job enables tensorforge_wmma and compares a 16×16 WMMA kernel
 with matched FP16-input/FP32-accumulation cuBLAS. It validates against a CPU
 reference made from the rounded inputs and records quantization error separately.
 Ragged shapes are zero-padded for both backends. The 40-trial sweep reports
 useful and padded throughput, and saves assembly for Tensor Core inspection.
 
-All five local test groups pass. The new CUDA source remains uncompiled and
-unmeasured until the next T4 job. See docs/TENSOR_CORE_MILESTONE.md for exact
-precision, tolerance, cases, resource rationale and expected artifacts.
+Job 3751 compiled and passed all 17 checks, completing 40 trials / 80 samples.
+The custom kernel is correct but 10.74× slower than matched cuBLAS at 1024³.
+See docs/RUN_3751.md for measured results and docs/TENSOR_CORE_MILESTONE.md for
+the exact precision contract. Next is shared-memory reuse across warp tiles.
 
 ## Status and references
 

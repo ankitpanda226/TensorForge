@@ -107,16 +107,22 @@ through profile/module setup and bound CPU-library threads to the allocation.
 These shell edits are locally checked; execution on COOK remains pending the
 next actual workload, with no extra GPU job requested solely for this review.
 
-## Tensor Core milestone prepared locally
+## Verified first Tensor Core execution — job 3751
 
-Added a separate opt-in WMMA executable: FP16 inputs, FP32 accumulation/output,
-16×16 warp tiles and zero-padded ragged dimensions. It compares against matched
-cuBLAS and a double-accumulation reference using the exact rounded inputs.
-Quantization error is reported separately from implementation error. Added
-identity/cancellation/padding checks and a 40-trial / 80-sample matched benchmark.
-Assembly and compiler resource output will be saved on COOK when available.
+The WMMA executable compiled for sm_75 and passed all 17 CTest checks. The
+matched-precision sweep completed 40 trials / 80 unique samples with exit 0.
+Source hashes and recomputed summaries matched. Disassembly contains
+HMMA.1688.F32 instructions; ptxas reports 64 registers/thread and no spills.
 
-All five local CTest groups passed; shell/whitespace checks passed. The WMMA
-CUDA source has not yet compiled or executed on a GPU. The next job requests
-one T4 for Tensor Core capability, per the professor-guide resource preference.
-See TENSOR_CORE_MILESTONE.md. Existing FP32 reports apply to their snapshots.
+WMMA output passed the rounded-input CPU oracle with maximum absolute error
+3.81469727e-5. Input/output-reference quantization effects were recorded
+separately. At 1024³ the initial custom kernel took 1.203 ms versus 0.112 ms for
+matched cuBLAS (10.74× slower). It is a correct starting kernel, not a large-GEMM
+performance win. See RUN_3751.md for all shapes, errors, padding and limits.
+
+## Next optimization
+
+Add shared-memory block tiling and reuse across WMMA warp tiles, retaining the
+verified direct-load kernel and matched cuBLAS. Any speedup must be measured
+with the same precision, padding and correctness checks. Grouped MoE, persistent
+scheduling and the broader advanced roadmap remain unimplemented.

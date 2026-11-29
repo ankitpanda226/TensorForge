@@ -1,4 +1,4 @@
-# First Tensor Core GEMM path — prepared for GPU validation
+# First Tensor Core GEMM path — validated starting implementation
 
 ## Scope and precision contract
 
@@ -99,10 +99,11 @@ A killed job may leave a running manifest and must not be treated as successful.
 
 All five local CTest groups passed: FP32 policy/reference, mixed-precision
 padding/options/case generation, FP32 benchmark harness, WMMA harness and remote
-snapshot workflow. Bash syntax and Git whitespace checks passed. WMMA GPU source
-is written and reviewed but has not yet been compiled or executed. No Tensor
-Core performance or correctness claim is made until the allocated run passes.
-With WMMA enabled, the next GPU CTest configuration contains 17 checks.
+snapshot workflow. Bash syntax and Git whitespace checks passed. Job 3751 compiled the WMMA source for sm_75, passed all 17 checks and completed
+the 40-trial matched-precision sweep. HMMA.1688.F32 instructions were verified in
+the custom binary's disassembly. The starting kernel is correct but substantially
+slower than cuBLAS on large shapes. See RUN_3751.md for measured timing, errors
+and limits. Shared-memory block reuse remains the next optimization.
 
 ## Primary references
 
