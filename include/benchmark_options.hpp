@@ -1,7 +1,8 @@
 #pragma once
-#include "common.hpp"
+#include "selection.hpp"
 struct BenchmarkOptions {
     int m=256,n=256,k=256,seed=1,iterations=20,order=1;
+    std::string kernel="all";
 };
 inline BenchmarkOptions parse_benchmark_options(const std::vector<std::string>& args){
     BenchmarkOptions options;std::size_t i=0;
@@ -18,7 +19,11 @@ inline BenchmarkOptions parse_benchmark_options(const std::vector<std::string>& 
         seen.push_back(flag);
         if(flag=="--seed")options.seed=positive(args[i].c_str(),1000000);
         else if(flag=="--iterations")options.iterations=positive(args[i].c_str(),10000);
-        else if(flag=="--order")options.order=positive(args[i].c_str(),5);
+        else if(flag=="--order")options.order=positive(args[i].c_str(),int(kernel_names.size()));
+        else if(flag=="--kernel"){
+            options.kernel=args[i];
+            require(options.kernel=="all" || std::find(kernel_names.begin(),kernel_names.end(),options.kernel)!=kernel_names.end(),"unknown kernel");
+        }
         else throw std::runtime_error("unknown option "+flag);
         ++i;
     }

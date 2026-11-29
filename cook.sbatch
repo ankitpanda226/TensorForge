@@ -35,5 +35,7 @@ cmake --build build-gpu --parallel "${SLURM_CPUS_PER_TASK:-4}" 2>&1 | tee "$RUN/
 srun --ntasks=1 ctest --test-dir build-gpu --output-on-failure 2>&1 | tee "$RUN/tests.txt"
 srun --ntasks=1 ./build-gpu/tensorforge 256 256 256 > "$RUN/benchmark.csv"
 srun --ntasks=1 python3 scripts/benchmark_suite.py --executable ./build-gpu/tensorforge \
-  --output "$RUN/sweep" --trials 5 --iterations 50 2>&1 | tee "$RUN/sweep-progress.txt"
+  --output "$RUN/selection-train" --shape-set train --trials 6 --iterations 50 2>&1 | tee "$RUN/selection-train-progress.txt"
+srun --ntasks=1 python3 scripts/benchmark_suite.py --executable ./build-gpu/tensorforge \
+  --output "$RUN/selection-heldout" --shape-set heldout --trials 6 --iterations 50 2>&1 | tee "$RUN/selection-heldout-progress.txt"
 date -u +%FT%TZ > "$RUN/end-utc.txt"

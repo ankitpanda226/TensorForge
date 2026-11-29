@@ -64,16 +64,17 @@ int main(int argc,char** argv){try{
     print_device();
     std::cerr<<"seed="<<options.seed<<" iterations="<<options.iterations<<" order="<<options.order<<"\n";
     auto a=random_values(std::size_t(m)*k,options.seed),b=random_values(std::size_t(k)*n,options.seed+1);
+    const int selected=select_custom_kernel(m,n,k);
+    std::cerr<<"selection_policy="<<selection_version<<" selected="<<kernel_names[selected]<<"\n";
     auto ref=gemm_reference(a,b,m,n,k); DeviceBuffer<float> da(a.size()),db(b.size()),dc(ref.size()); da.upload(a);db.upload(b);
     Events timer; BlasHandle handle;float alpha=1,beta=0,best=std::numeric_limits<float>::max();std::string winner;
-    std::cout<<std::setprecision(9)<<"kernel,m,n,k,ms,gflops,max_abs_error\n";
-    auto run=[&](const char* name,auto launch){
+    std::cout<<std::setprecision(9)<<"kernel,m,n,k,ms,gflops,max_abs_error,implementation\n";
+    auto run=[&](const char* name,const char* implementation,auto launch){
         launch();CUDA(cudaGetLastError());CUDA(cudaDeviceSynchronize());float error=compare(dc.download(),ref,3e-4f,2e-3f);
-        float ms=timer.measure(launch,options.iterations); if(std::string(name)!="cublas"&&ms<best){best=ms;winner=name;}
-        std::cout<<name<<","<<m<<","<<n<<","<<k<<","<<ms<<","<<(2.0*m*n*k/(ms*1e6))<<","<<error<<"\n";
+        float ms=timer.measure(launch,options.iterations); if(std::string(name)!="cublas"&&std::string(name)!="auto"&&ms<best){best=ms;winner=name;}
+        std::cout<<name<<","<<m<<","<<n<<","<<k<<","<<ms<<","<<(2.0*m*n*k/(ms*1e6))<<","<<error<<","<<implementation<<"\n";
     };
     // Rotate the execution order across trials to reduce fixed-order bias.
-    const std::array<const char*,5> names={"naive","tiled16","tiled32","register64","cublas"};
     auto launch=[&](int id){switch(id){
       case 0: naive<<<dim3((n+15)/16,(m+15)/16),dim3(16,16)>>>(da.data,db.data,dc.data,m,n,k);break;
       case 1: tiled<16><<<dim3((n+15)/16,(m+15)/16),dim3(16,16)>>>(da.data,db.data,dc.data,m,n,k);break;
@@ -83,7 +84,11 @@ int main(int argc,char** argv){try{
         // Row-major C = A B is column-major C^T = B^T A^T.
         blas(cublasSgemm(handle.h,CUBLAS_OP_N,CUBLAS_OP_N,n,m,k,&alpha,db.data,n,da.data,k,&beta,dc.data,n));break;
     }};
-    for(int position=0;position<5;++position){int id=(position+options.order-1)%5;
-        run(names[id],[&,id]{launch(id);});}
-    std::cerr<<"fastest_custom="<<winner<<" ms="<<best<<" (per invocation search; no persistent cache)\n";
+    for(int position=0;position<int(kernel_names.size());++position){
+        int id=(position+options.order-1)%int(kernel_names.size());
+        if(options.kernel!="all" && options.kernel!=kernel_names[id])continue;
+        const int implementation=id==5?selected:id;
+        run(kernel_names[id],kernel_names[implementation],[&,implementation]{launch(implementation);});
+    }
+    if(!winner.empty())std::cerr<<"fastest_custom="<<winner<<" ms="<<best<<" (per invocation search; no persistent cache)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;} }

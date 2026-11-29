@@ -74,22 +74,21 @@ CSV and exit status are retained. A failed build/test stops the job.
 `fetch` retrieves snapshots and results under results/remote/. Check exit-code.txt,
 tests.txt, benchmark.csv and Slurm accounting; COMPLETED alone is insufficient.
 
-## Next milestone: repeated shape sweep
+## Shape-aware selection experiment
 
-The updated batch job runs a 10-shape, five-trial benchmark sweep after smoke
-tests. Samples include varied input seeds and rotated kernel order; summaries
-report median and spread instead of selecting a winner from one sample. See
-docs/BENCHMARK_SUITE.md for measurement limits, output files and execution.
+Job 3749 validated register64, which improved six training shapes but regressed
+four. The new shape-v1 policy chooses a custom implementation from M,N,K before
+measurement. Use `--kernel auto` for selection, or the default `--kernel all` to
+compare all candidates and the auto alias. CSV rows expose the implementation.
+This is a fixed heuristic, not a persistent autotuner.
 
-Job 3748 passed all eight tests and completed the four-kernel repeated suite;
-see docs/RUN_3748.md. cuBLAS had the lowest median latency on 8/10 shapes.
-The new five-kernel suite adds register64: a 64×64 block tile with 4×4 output
-accumulators per thread, reusing each shared-memory load across multiple FMAs.
-Job 3749 compiled and passed all eight tests, and completed all 50 trials / 250
-kernel samples. Register64 improved six shapes and regressed four; at 1024³ it
-was 2.73× faster than the previous best custom kernel in the same run, while
-cuBLAS remained 2.40× faster. See docs/RUN_3749.md for timing spread and compiler
-resource usage. The job defaults to t4 and excludes cook033/cook034.
+The next job evaluates the original ten shapes and ten disjoint held-out shapes
+in separate profiles. Six trials per shape rotate all six kernel starting
+positions, producing 120 processes / 720 samples. Summaries report medians,
+spread and selection regret against the custom-kernel oracle. See
+docs/SHAPE_SELECTION.md and docs/BENCHMARK_SUITE.md. The modified CUDA dispatch
+and held-out results remain pending GPU validation. The job defaults to t4 and
+excludes cook033/cook034.
 
 ## Status and references
 

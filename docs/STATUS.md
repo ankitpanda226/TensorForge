@@ -82,3 +82,13 @@ See RUN_3749.md for exact comparisons, spread and limitations.
 Build shape-aware candidate selection and test on held-out shapes before claiming
 an adaptive GEMM engine. Keep the earlier kernels available for small outputs.
 Tensor Core and other advanced roadmap features remain unimplemented.
+
+## Shape-aware selection prepared locally
+
+Added the fixed shape-v1 custom-kernel rule, based only on job 3749's training
+shapes. CLI --kernel auto dispatches it; CSV implementation labels expose the
+actual kernel. Added an auto timing row, a disjoint ten-shape held-out profile,
+six balanced cyclic orders, and selection-regret summaries. Local CTest groups
+passed for reference/CLI/policy, benchmark orchestration/statistics/failure
+handling, and remote workflow. CUDA dispatch and held-out performance remain
+uncompiled/unmeasured. See SHAPE_SELECTION.md for the frozen evaluation plan.
