@@ -65,18 +65,20 @@ next optimization. All numeric summaries were independently recomputed from
 trials.csv. See RUN_3748.md for medians/spread and limits. cuBLAS had the lowest
 median latency on 8/10 shapes.
 
-## Next optimization prepared locally
+## Verified register tiling — job 3749
 
-Added register64, an FP32 SIMT kernel using 64×64 output blocks, K tiles of 16,
-256 threads and 4×4 accumulators per thread. Shared A is padded, and per-thread
-shared-memory loads feed multiple FMAs. The GPU correctness cases include
-partial 64×64 output tiles and partial K tiles. They have not yet executed for
-this kernel. The next five-kernel suite runs 50 trials and 250 samples, with all
-five cyclic starting positions represented once per shape. Build output will
-include ptxas register/spill information.
+The register64 FP32 SIMT kernel compiled for sm_75 and passed all eight CTest
+checks. The complete five-kernel sweep produced 50 trials and 250 unique kernel
+samples with exit status 0. Source hashes and recomputed summaries matched.
 
-Updated CLI validation, harness/failure/summary tests and remote workflow passed
-three local CTest groups. Bash syntax and Git whitespace checks passed.
-The new CUDA kernel remains uncompiled/unmeasured on COOK. The next allocation
-uses t4 and excludes cook033/cook034. Tensor Core and other roadmap features
-remain unimplemented.
+Within the same run, register64 improved on prior custom candidates in 6/10
+shapes, including 2.73× lower median latency at 1024³. It regressed in four
+smaller/narrow-output cases, and cuBLAS remained faster for large GEMMs.
+ptxas reported 64 registers/thread, 8448 shared bytes/block and zero spill bytes.
+See RUN_3749.md for exact comparisons, spread and limitations.
+
+## Next work
+
+Build shape-aware candidate selection and test on held-out shapes before claiming
+an adaptive GEMM engine. Keep the earlier kernels available for small outputs.
+Tensor Core and other advanced roadmap features remain unimplemented.

@@ -5,7 +5,7 @@ FP32 GEMM kernel laboratory.
 ## Implemented milestone
 
 - CUDA naive, shared-memory 16×16/32×32 and register-tiled 64×64 FP32 GEMM
-  kernels, with masked ragged tiles. The register-tiled kernel is pending GPU validation.
+  kernels, with masked ragged tiles. All four custom kernels have passed GPU validation; see docs/RUN_3749.md.
 - Independent CPU double-accumulation reference and strict FP32 cuBLAS baseline.
 - CUDA event timing after warmup; per-invocation fastest custom kernel selection.
 - CSV with dimensions, latency, GFLOP/s and maximum absolute error.
@@ -85,9 +85,11 @@ Job 3748 passed all eight tests and completed the four-kernel repeated suite;
 see docs/RUN_3748.md. cuBLAS had the lowest median latency on 8/10 shapes.
 The new five-kernel suite adds register64: a 64×64 block tile with 4×4 output
 accumulators per thread, reusing each shared-memory load across multiple FMAs.
-This kernel has not yet been compiled or tested on COOK. The next job defaults
-to t4 and excludes cook033/cook034 after device-query failures. Compiler logs
-include register/spill diagnostics for assessing the new kernel's resource use.
+Job 3749 compiled and passed all eight tests, and completed all 50 trials / 250
+kernel samples. Register64 improved six shapes and regressed four; at 1024³ it
+was 2.73× faster than the previous best custom kernel in the same run, while
+cuBLAS remained 2.40× faster. See docs/RUN_3749.md for timing spread and compiler
+resource usage. The job defaults to t4 and excludes cook033/cook034.
 
 ## Status and references
 

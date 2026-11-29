@@ -71,6 +71,7 @@ Local CTest verifies CLI parsing, aggregation, rotated/renamed mock workflow,
 and preservation of failed trials. Mock-executable test data only live in
 temporary test directories, and never become measured performance artifacts.
 The four-kernel version compiled, passed eight CTest checks and completed all
-50 trials in job 3748. The new five-kernel version (including register64) remains
-pending CUDA compilation, GPU correctness and measurement. The five trial
-rotations now cover every possible cyclic starting position once per shape.
+50 trials in job 3748. The new five-kernel version (including register64) compiled and passed all eight
+CTest checks in job 3749, with all 50 trials / 250 samples complete. See
+RUN_3749.md for the results. The five trial rotations cover every possible cyclic
+starting position once per shape.
