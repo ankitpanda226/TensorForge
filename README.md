@@ -75,6 +75,9 @@ tests.txt, benchmark.csv and Slurm accounting; COMPLETED alone is insufficient.
 
 ## Status and references
 
+Job 3742 compiled on COOK and passed all six tests. See docs/RUN_3742.md for
+the first measured GPU baseline and its limits.
+
 See docs/STATUS.md for the actual validation performed, and docs/REFERENCES.md
 for the primary API documentation used. GPU measurements are generated only by
-successful runs; no benchmark results are bundled as evidence of performance.
+successful runs; the measured run is documented with links to its preserved local artifacts.

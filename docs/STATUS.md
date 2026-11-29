@@ -35,14 +35,18 @@ snapshot basename as its project name. The final benchmark was skipped by the
 fail-fast batch script. No completed benchmark CSV or performance conclusion
 exists from this job. See RUN_3741.md for the preserved evidence.
 
-## Pending on COOK
+## Verified on COOK — job 3742
 
-Resubmit the corrected source snapshot, verify all six tests pass, and collect
-the final benchmark CSV. Local regression checks cannot establish remote success.
+The corrected snapshot built successfully. All six CTest checks passed and the
+final 256×256×256 GEMM benchmark completed with exit status 0. The application
+reported a GTX 1080 Ti (compute capability 6.1). Downloaded source hashes matched
+local kernel/build/script sources. See RUN_3742.md for measured values and limits.
 
-Only mark GPU correctness and performance verified after inspecting job exit
-status, test output and benchmark CSV. Advanced roadmap features listed in the
-README remain unimplemented.
+## Remaining work
+
+Run a wider shape sweep with independent timing repeats before drawing general
+performance conclusions. Advanced roadmap features listed in the README remain
+unimplemented.
 
 ## Snapshot workflow correction — November 29, 2026
 
