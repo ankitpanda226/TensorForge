@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=tensorforge-smoke
+#SBATCH --job-name=tensorforge-sweep
 #SBATCH --nodes=1
+#SBATCH --partition=t4
+#SBATCH --exclude=cook033,cook034
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
@@ -32,4 +34,6 @@ cmake -S . -B build-gpu -DENABLE_CUDA=ON -DCMAKE_BUILD_TYPE=Release \
 cmake --build build-gpu --parallel "${SLURM_CPUS_PER_TASK:-4}" 2>&1 | tee "$RUN/build.txt"
 srun --ntasks=1 ctest --test-dir build-gpu --output-on-failure 2>&1 | tee "$RUN/tests.txt"
 srun --ntasks=1 ./build-gpu/tensorforge 256 256 256 > "$RUN/benchmark.csv"
+srun --ntasks=1 python3 scripts/benchmark_suite.py --executable ./build-gpu/tensorforge \
+  --output "$RUN/sweep" --trials 5 --iterations 50 2>&1 | tee "$RUN/sweep-progress.txt"
 date -u +%FT%TZ > "$RUN/end-utc.txt"

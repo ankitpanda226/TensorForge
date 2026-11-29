@@ -20,7 +20,7 @@ case "$ACTION" in
       "$ROOT/" "cook-gpu:$REMOTE/"
     ;;
   submit)
-    PARTITION=${2:-gtx}
+    PARTITION=${2:-t4}
     [[ "$PARTITION" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo 'Invalid partition' >&2; exit 2; }
     bash "$0" sync
     # Freeze a separate source snapshot before queueing. Subsequent syncs cannot alter it.

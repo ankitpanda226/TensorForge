@@ -46,7 +46,7 @@ newer toolkit for Blackwell, or select a supported T4/1080 Ti allocation.
 ```bash
 bash scripts/cook.sh inspect
 # The supplied module names are configured in config/modules.sh.
-bash scripts/cook.sh submit gtx
+bash scripts/cook.sh submit t4
 bash scripts/cook.sh status
 bash scripts/cook.sh fetch
 ```
@@ -63,7 +63,7 @@ timestamped source snapshots.
 
 `submit` syncs source without deleting remote files, creates an independent
 source snapshot under ~/gpu-projects/TensorForge/runs/, and queues a 15-minute
-single-node Slurm job. Pass a discovered partition name instead of gtx when
+single-node Slurm job. Pass a discovered partition name instead of t4 when
 needed. The batch file requests 1 GPU(s), four CPUs and 8 GiB RAM.
 Existing remote starter directories are preserved. Compilation, GPU inspection,
 tests and benchmarks execute inside the allocation. No CUDA_VISIBLE_DEVICES
@@ -72,6 +72,17 @@ CSV and exit status are retained. A failed build/test stops the job.
 
 `fetch` retrieves snapshots and results under results/remote/. Check exit-code.txt,
 tests.txt, benchmark.csv and Slurm accounting; COMPLETED alone is insufficient.
+
+## Next milestone: repeated shape sweep
+
+The updated batch job runs a 10-shape, five-trial benchmark sweep after smoke
+tests. Samples include varied input seeds and rotated kernel order; summaries
+report median and spread instead of selecting a winner from one sample. See
+docs/BENCHMARK_SUITE.md for measurement limits, output files and execution.
+
+The next job defaults to t4 and excludes cook033/cook034 after device-query
+failures. Its CLI/timing changes and full GPU sweep have not yet run on COOK.
+The successful job 3742 report remains evidence for the earlier source snapshot.
 
 ## Status and references
 

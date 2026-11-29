@@ -55,3 +55,16 @@ test: remote snapshots have timestamped directory names. Project identity now
 comes from config/project-name instead. Each project's workflow regression
 fixture executes from a timestamped folder with spaces in its parent path.
 The correction is shared across all three projects.
+
+## Next milestone prepared locally
+
+Added CLI seed/iteration/order controls and a 10-shape benchmark harness with
+five trials per shape, varied inputs, randomized task order and rotated kernel
+order. The harness preserves failed trials and reports medians/interquartile
+spread only after complete success. Three local CTest groups passed, including
+reference/CLI checks, benchmark orchestration and remote workflow. Bash syntax
+and Git whitespace checks passed.
+
+This updated CUDA source and the full sweep remain uncompiled/unmeasured on
+COOK. The earlier job 3742 results apply to its preserved source snapshot.
+The next allocation uses t4 and excludes cook033/cook034. See BENCHMARK_SUITE.md.
