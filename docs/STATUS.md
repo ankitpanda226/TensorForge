@@ -174,3 +174,17 @@ the inspected shared paths. A user-directory extraction script is prepared from
 NVIDIA's CUDA 12.6.3 archive manifest. Both archive hashes and executable paths
 were verified locally. Remote installation, sanitizer execution and profiler
 counter access remain pending. See GPU_TOOLS.md.
+
+## User-directory tools installed — November 29, 2026
+
+User Terminal output confirms both pinned archive checksums passed on COOK.
+Compute Sanitizer reports 2024.3.0.0; Nsight Compute CLI reports 2024.3.2.0.
+These are the executable versions inside CUDA component 12.6.77 and Nsight
+archive 2024.3.2.3 respectively. Version queries completed successfully.
+
+A separate `profile.sbatch`, submitted with `scripts/cook.sh profile t4`, now
+reuses immutable snapshots and ordinary fetch/status commands. It requests one
+T4 for at most 15 minutes, runs CTest, six sanitizer invocations, and four
+one-launch full-section captures (two custom kernels at 512³/1024³). Failures
+stop the job and preserve logs. No remote GPU validation of these tools or
+performance-counter access has occurred yet.

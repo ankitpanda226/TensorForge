@@ -20,7 +20,7 @@ https://developer.download.nvidia.com/compute/cuda/redist/redistrib_12.6.3.json
 
 Both archives were downloaded locally, their SHA-256 values matched the manifest,
 and their executable paths were checked in the archive listings. These Linux
-binaries have not been executed locally on macOS. Remote setup remains pending.
+binaries have not been executed locally on macOS. User Terminal subsequently confirmed both checksums and successful version queries.
 
 Run from the local TensorForge repository:
 
@@ -40,3 +40,20 @@ If profiling returns `ERR_NVGPUCTRPERM`, preserve the log and ask the cluster
 administrator about permitted profiling. Do not change driver restrictions or
 run sudo. NVIDIA explains this permission requirement in its
 [profiling guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#faq).
+
+## Slurm diagnostics
+
+Submit `bash scripts/cook.sh profile t4`, then use the ordinary `status` and
+`fetch` actions. The separate profile job avoids repeating the timing sweep.
+It checks both custom kernels and cuBLAS using memcheck, racecheck and synccheck
+on 65×63×17 and 127×129×33. All tool errors stop the job. Inspect actual
+sanitizer summaries before treating zero exit codes as complete coverage.
+
+Nsight captures one matching launch after skipping the validation launch for
+each custom kernel at 512³ and 1024³. Full-section collection may replay each
+launch. Native `.ncu-rep`, raw CSV metrics and stdout/stderr are saved. These
+are diagnostics, not replacements for ordinary benchmark measurements. The
+profiler exits on its first failure, preserving the error and exit status.
+
+CLI filtering and capture options follow the
+[2024.3 official reference](https://archive.docs.nvidia.com/nsight-compute/2024.3/NsightComputeCli/index.html).

@@ -26,7 +26,8 @@ exec bash -c "$*"
     sbatch = binaries / 'sbatch'
     sbatch.write_text('''#!/usr/bin/env bash
 set -euo pipefail
-test -f cook.sbatch
+test -f "${@: -1}"
+printf 'Batch script: %s\\n' "${@: -1}"
 test -f kernels/main.cu
 printf 'Submitted batch job 12345\\n'
 ''')
@@ -61,10 +62,18 @@ printf 'Submitted batch job 12345\\n'
     if fetched.returncode:
         raise RuntimeError(fetched.stdout + fetched.stderr)
     assert (local / 'results/remote' / snapshot.name / 'results/cook-12345/benchmark.csv').read_text() == 'synthetic workflow fixture only'
+    profiled = run('profile', 't4')
+    assert profiled.returncode == 0, profiled.stdout + profiled.stderr
+    assert 'Batch script: profile.sbatch' in profiled.stdout
+    assert 'Batch script: cook.sbatch' in submitted.stdout
+    assert run('profile', 'bad;partition').returncode == 2
     assert run('submit', 'bad;partition').returncode == 2
     guard_env = dict(env)
     guard_env.pop('SLURM_JOB_ID', None)
     guard = subprocess.run(['bash', str(local / 'cook.sbatch')], env=guard_env,
                            capture_output=True, text=True)
     assert guard.returncode != 0 and 'Submit via sbatch' in guard.stderr
+    profile_guard = subprocess.run(['bash', str(local / 'profile.sbatch')],
+                                   env=guard_env, capture_output=True, text=True)
+    assert profile_guard.returncode != 0 and 'Submit via sbatch' in profile_guard.stderr
 print('COOK sync/snapshot/submit/fetch, path quoting, partition validation and allocation guard passed')
