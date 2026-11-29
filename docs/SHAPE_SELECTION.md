@@ -14,7 +14,8 @@ Given positive M,N,K, let blocks = ceil(M/64) × ceil(N/64):
 3. Otherwise, choose tiled16.
 
 The rule models register reuse and limited parallelism on small output grids.
-It has not been validated on held-out shapes or other GPU models. The existing
+Job 3750 evaluated it on the frozen held-out T4 shapes: it matched the best
+custom choice on 8/10. Other GPU models remain untested. The existing
 tiled32 candidate is retained in evaluation even though shape-v1 never selects
 it. cuBLAS remains the separately measured vendor baseline.
 
@@ -61,7 +62,9 @@ any subsequent generalization claim.
 
 ## Status
 
-Local reference/CLI/policy, benchmark orchestration and remote workflow tests
-passed. The modified CUDA dispatcher, auto correctness and new held-out profile
-remain pending GPU compilation and execution. Earlier reports apply to their
-preserved source snapshots; no adaptive speedup is claimed yet.
+Job 3750 compiled the CUDA dispatcher and passed all nine CTest checks, including
+auto correctness. Both profiles completed all 120 trials / 720 samples. Shape-v1
+matched the best custom implementation on 10/10 training and 8/10 held-out shapes.
+See RUN_3750.md for its misses and variability. The policy remains unchanged, and
+the held-out set is now consumed evaluation data. No general speedup or portable
+autotuning claim is made.

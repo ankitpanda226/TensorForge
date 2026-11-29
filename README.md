@@ -86,8 +86,10 @@ The next job evaluates the original ten shapes and ten disjoint held-out shapes
 in separate profiles. Six trials per shape rotate all six kernel starting
 positions, producing 120 processes / 720 samples. Summaries report medians,
 spread and selection regret against the custom-kernel oracle. See
-docs/SHAPE_SELECTION.md and docs/BENCHMARK_SUITE.md. The modified CUDA dispatch
-and held-out results remain pending GPU validation. The job defaults to t4 and
+docs/SHAPE_SELECTION.md and docs/BENCHMARK_SUITE.md. Job 3750 compiled and passed all nine tests; both profiles completed all
+120 trials / 720 samples. Shape-v1 matched the best custom choice on 8/10 unseen
+shapes, with 8.64% and 15.49% latency penalties on its two misses. See
+docs/RUN_3750.md for results, timing spread and evidence limits. The job defaults to t4 and
 excludes cook033/cook034.
 
 ## Status and references

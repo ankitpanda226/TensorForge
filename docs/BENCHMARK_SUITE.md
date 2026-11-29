@@ -66,3 +66,11 @@ cook033/cook034 after device-query failures. CPU-reference execution for large
 shapes is intentionally retained; runtime of this expanded job is unmeasured.
 Six process trials improve visibility into spread but do not establish
 statistical independence, device isolation or confidence intervals.
+
+## Validated current experiment
+
+Job 3750 compiled and passed all nine CTest checks. Both profiles completed
+60 trials / 360 samples each, and all summaries were recomputed successfully.
+See RUN_3750.md for training/held-out selection quality and timing variability.
+The frozen held-out split is now consumed evaluation data; do not reuse it as an
+unseen test set after changing the rule.
