@@ -129,6 +129,12 @@ on fresh shapes without profiling. `tensorforge_wmma M N K --kernel auto`
 opts into the frozen policy; default comparisons remain available. See
 docs/WMMA_SELECTION.md for the rule and pending GPU validation.
 
+Job 3754 validated all three auto-selection paths and passed 21/21 tests plus
+memcheck/synccheck. Its audited fresh-shape sweep completed 72 processes and
+216 samples. The frozen selector chose the fastest custom median on 10/12
+shapes; its geometric-mean speedup over always-direct was 1.34×, while matched
+cuBLAS remained 2.69× faster. See docs/RUN_3754.md for misses and timing spread.
+
 ## Professor's COOK guides
 
 See docs/COOK_GUIDE_REVIEW.md for the reviewed cluster practices, source page

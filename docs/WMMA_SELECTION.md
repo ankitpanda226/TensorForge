@@ -50,5 +50,7 @@ quality using `all` mode. It does not measure selector CPU overhead or a separat
 auto-mode timing distribution. Inspect the three auto correctness tests as well.
 Do not tune the policy on these results and still call these shapes held out.
 
-Status: CPU option/policy boundary tests and suite checks run locally. GPU build,
-new auto execution paths and the fresh performance evaluation are pending.
+Status: job 3754 compiled and passed all 21 tests, including all three auto
+paths. The complete 72-process fresh-shape profile was audited; v1 chose the
+fastest custom median on 10/12 shapes. See RUN_3754.md for misses, ratios and
+measurement limits. These shapes are now consumed evaluation data.

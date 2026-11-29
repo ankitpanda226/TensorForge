@@ -39,6 +39,9 @@ printf 'Submitted batch job 12345\\n'
     shutil.copytree(repository, local,
                     ignore=shutil.ignore_patterns('.git', 'build*', 'results', 'runs', '__pycache__'))
     script = local / 'scripts/cook.sh'
+    cache = local / 'scripts/__pycache__'
+    cache.mkdir(exist_ok=True)
+    (cache/'fixture.pyc').write_bytes(b'generated local cache')
     def run(*args):
         return subprocess.run(['bash', str(script), *args], env=env,
                               capture_output=True, text=True)
@@ -52,6 +55,8 @@ printf 'Submitted batch job 12345\\n'
     assert not (project / '.git').exists()
     assert not (project / 'build-cpu').exists()
     assert not (snapshot / 'runs').exists()
+    assert not (project / 'scripts/__pycache__').exists()
+    assert not (snapshot / 'scripts/__pycache__').exists()
     original = (snapshot / 'kernels/main.cu').read_text()
     (project / 'kernels/main.cu').write_text('modified after submission')
     assert (snapshot / 'kernels/main.cu').read_text() == original
@@ -62,9 +67,14 @@ printf 'Submitted batch job 12345\\n'
     if fetched.returncode:
         raise RuntimeError(fetched.stdout + fetched.stderr)
     assert (local / 'results/remote' / snapshot.name / 'results/cook-12345/benchmark.csv').read_text() == 'synthetic workflow fixture only'
+    # Old remote caches may remain because sync deliberately avoids --delete.
+    stale_cache = project / 'scripts/__pycache__'
+    stale_cache.mkdir()
+    (stale_cache/'old.pyc').write_bytes(b'old remote cache')
     profiled = run('profile', 't4')
     assert profiled.returncode == 0, profiled.stdout + profiled.stderr
     assert 'Batch script: profile.sbatch' in profiled.stdout
+    assert all(not (p/'scripts/__pycache__').exists() for p in (project/'runs').iterdir())
     assert 'Batch script: cook.sbatch' in submitted.stdout
     assert run('profile', 'bad;partition').returncode == 2
     assert run('submit', 'bad;partition').returncode == 2

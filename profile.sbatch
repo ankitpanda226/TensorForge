@@ -32,7 +32,7 @@ nvcc --version > "$RUN/nvcc.txt"
 cmake --version > "$RUN/cmake.txt"
 srun --ntasks=1 nvidia-smi > "$RUN/gpus.txt"
 srun --ntasks=1 nvidia-smi topo -m > "$RUN/topology.txt"
-find kernels include tests scripts config CMakeLists.txt cook.sbatch profile.sbatch -type f -print0 | sort -z | xargs -0 sha256sum > "$RUN/source-sha256.txt"
+find kernels include tests scripts config CMakeLists.txt cook.sbatch profile.sbatch -type d -name __pycache__ -prune -o -type f ! -name '*.pyc' -print0 | sort -z | xargs -0 sha256sum > "$RUN/source-sha256.txt"
 # native requires CMake >=3.24; set CUDA_ARCHITECTURES=61/75/etc. only after checking the assigned GPU.
 cmake -S . -B build-gpu -DENABLE_CUDA=ON -DENABLE_WMMA=ON -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CUDA_ARCHITECTURES="${CUDA_ARCHITECTURES:-native}" 2>&1 | tee "$RUN/configure.txt"

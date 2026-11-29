@@ -207,3 +207,15 @@ unchanged. The next ordinary batch job evaluates 12 disjoint WMMA shapes in
 72 processes/216 samples and checks three GPU auto paths. Counter profiling is
 not attempted. GPU compilation, auto correctness and policy performance remain
 pending. See WMMA_SELECTION.md for the frozen rule and evaluation boundaries.
+
+## Fresh-shape evaluation verified — job 3754
+
+All 21 tests passed and memcheck/synccheck reported zero errors. All 72 processes,
+216 unique samples and 36 recomputed summaries were audited. All 24 non-cache
+source hashes matched. Mixed-shape-v1 chose the fastest custom median on 10/12
+fresh shapes, with 20.55% and 23.53% penalties on its two misses. Geometric-mean
+latency gap to the best custom choice was 1.03374×; speedup over always-direct
+was 1.34351×. Matched cuBLAS remained 2.68749× faster by the corresponding
+geometric mean. See RUN_3754.md and RUN_3754_SELECTION.csv for scope and spread.
+The policy remains frozen. Generated Python caches are now excluded from
+uploads, immutable snapshots and source manifests.
