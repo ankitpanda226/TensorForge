@@ -1,4 +1,4 @@
-# Shared-memory Tensor Core tiling — pending GPU validation
+# Shared-memory Tensor Core tiling — validated initial optimization
 
 ## Motivation and design
 
@@ -82,8 +82,12 @@ as the baseline for a new allocation.
 
 Local CTest's five groups passed, including CLI/layout/work-factor helpers,
 all benchmark parser/statistics/failure fixtures and the remote workflow.
-Bash syntax and Git whitespace checks passed. The new CUDA kernel remains
-uncompiled/unexecuted until the next COOK job.
+Job 3752 compiled the new kernel, passed all 18 checks and completed 60 trials /
+180 samples. HMMA instructions were verified in its function body. The shared
+kernel improved two large shapes but regressed eight others; see RUN_3752.md.
+Sanitizer checks did not run because the tool was not found on PATH. Detection
+now additionally checks toolkit directories; that fallback is unverified until
+another workload runs.
 
 References:
 - WMMA alignment, stride and collective participation:

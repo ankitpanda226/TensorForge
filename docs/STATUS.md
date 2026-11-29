@@ -127,16 +127,27 @@ verified direct-load kernel and matched cuBLAS. Any speedup must be measured
 with the same precision, padding and correctness checks. Grouped MoE, persistent
 scheduling and the broader advanced roadmap remain unimplemented.
 
-## Shared-memory WMMA prepared locally
+## Verified shared-memory WMMA — job 3752
 
-Added wmma_shared64 with 64×64 output blocks, 32-wide K staging, four warps and
-four output fragments per warp. Shared rows have a 16-half skew. All threads
-reach stage barriers; out-of-range loads supply zero and only valid whole-warp
-tiles are stored. Existing ceil16 input padding/precision validation is retained.
+The shared-memory kernel compiled for sm_75 and passed all 18 CTest checks.
+The schema-2 sweep completed 60 trials / 180 samples with exit status 0; source
+hashes and all recomputed summaries matched. HMMA instructions were verified
+inside the new kernel's disassembly. ptxas reported 72 registers/thread,
+11264 shared bytes/block and no spills.
 
-Added a cross-block ragged test, 90-second WMMA test timeouts, and optional
-Compute Sanitizer memory/synchronization checks. The suite now measures three
-backends across 60 trials / 180 samples, with explicit extra custom tile work
-accounting and unknown vendor work left blank. All five local CTest groups and
-shell/whitespace checks pass. The new CUDA kernel and optional sanitizers have
-not yet run. See WMMA_SHARED_MEMORY.md; job 3751 is the preserved baseline.
+Within the same run, shared WMMA improved 512³ by 1.48× and 1024³ by 2.42×
+against direct WMMA, while regressing on eight smaller/narrow-output shapes.
+At 1024³ it remained 4.48× slower than matched cuBLAS. Largest observed numerical
+error against the rounded-input reference was 4.00543213e-5. See RUN_3752.md.
+
+Compute Sanitizer was not found on PATH; memcheck/synccheck did not run. The
+batch script now also searches the installed toolkit directories, with syntax
+checks locally; this fallback has not executed remotely. No new allocation is
+requested solely for that detection change.
+
+## Next work
+
+Keep both custom mixed-precision candidates. Use profiler evidence to guide
+further optimization, and use fresh shapes before evaluating a mixed-precision
+selection policy. The FP32 shape-v1 policy is unchanged. Grouped MoE/persistent
+scheduling and other roadmap capabilities remain unimplemented.

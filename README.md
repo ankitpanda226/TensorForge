@@ -106,11 +106,11 @@ The starting direct-load kernel is correct but 10.74× slower than matched
 cuBLAS at 1024³. See docs/RUN_3751.md and docs/TENSOR_CORE_MILESTONE.md.
 
 The next experiment adds wmma_shared64, with cooperative shared-memory staging
-and reuse across warp tiles. It retains the direct-load kernel and matched
-cuBLAS, and exposes additional zero-filled tile work. All five local test groups
-pass; the new kernel remains uncompiled/unmeasured. The next job includes 18
-CTest checks, optional memory/synchronization tooling and 60 trials / 180 rows.
-See docs/WMMA_SHARED_MEMORY.md for the design and measurement boundaries.
+and reuse across warp tiles. Job 3752 passed all 18 checks and completed 60 trials / 180 samples. Shared WMMA
+improved 1024³ by 2.42× over direct WMMA but regressed on eight smaller shapes;
+cuBLAS remained 4.48× faster at 1024³. Sanitizer checks did not run because the
+tool was not on PATH. See docs/RUN_3752.md for results and limitations, and
+docs/WMMA_SHARED_MEMORY.md for the design/work accounting.
 
 ## Status and references
 

@@ -45,13 +45,21 @@ if command -v cuobjdump >/dev/null; then
   grep -E 'HMMA|MMA\.' "$RUN/wmma-sass.txt" > "$RUN/wmma-matrix-instructions.txt" || true
 fi
 # Run memory/synchronization checks when the installed toolkit provides them.
-if command -v compute-sanitizer >/dev/null; then
-  srun --ntasks=1 compute-sanitizer --tool memcheck --error-exitcode 99 \
+SANITIZER=$(command -v compute-sanitizer || true)
+if [ -z "$SANITIZER" ]; then
+  CUDA_TOOLKIT_ROOT=$(cd "$(dirname "$(command -v nvcc)")/.." && pwd)
+  for candidate in "$CUDA_TOOLKIT_ROOT/compute-sanitizer/compute-sanitizer" "$CUDA_TOOLKIT_ROOT/bin/compute-sanitizer"; do
+    if [ -x "$candidate" ]; then SANITIZER="$candidate"; break; fi
+  done
+fi
+if [ -n "$SANITIZER" ]; then
+  printf '%s\n' "$SANITIZER" > "$RUN/sanitizer-path.txt"
+  srun --ntasks=1 "$SANITIZER" --tool memcheck --error-exitcode 99 \
     ./build-gpu/tensorforge_wmma 65 63 17 --iterations 1 > "$RUN/wmma-memcheck.txt" 2>&1
-  srun --ntasks=1 compute-sanitizer --tool synccheck --error-exitcode 99 \
+  srun --ntasks=1 "$SANITIZER" --tool synccheck --error-exitcode 99 \
     ./build-gpu/tensorforge_wmma 127 129 33 --iterations 1 > "$RUN/wmma-synccheck.txt" 2>&1
 else
-  echo 'compute-sanitizer unavailable; memory/synchronization tooling not run' > "$RUN/sanitizer-status.txt"
+  echo 'compute-sanitizer not found on PATH or in toolkit directories; memory/synchronization tooling not run' > "$RUN/sanitizer-status.txt"
 fi
 srun --ntasks=1 ./build-gpu/tensorforge_wmma 256 256 256 > "$RUN/wmma-smoke.csv"
 srun --ntasks=1 python3 scripts/wmma_suite.py --executable ./build-gpu/tensorforge_wmma \
