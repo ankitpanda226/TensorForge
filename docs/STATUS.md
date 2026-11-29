@@ -23,13 +23,31 @@ code locally, upload a source snapshot, submit via Slurm, download results,
 and analyze locally. No SSH key is required. The assistant does not authenticate
 to COOK or receive passwords.
 
+## Verified on COOK — job 3741
+
+User downloaded the logs from snapshot 20261129T075043Z-2084787.
+The CUDA executable built successfully using NVIDIA CUDA compiler 12.6.85 and
+GNU C++ 11.5.0. The CPU reference test and all four GPU correctness cases passed
+(1×1×1, 31×17×65, 64×64×64, 127×129×33).
+
+The overall job FAILED with exit code 8 because remote_workflow used the
+snapshot basename as its project name. The final benchmark was skipped by the
+fail-fast batch script. No completed benchmark CSV or performance conclusion
+exists from this job. See RUN_3741.md for the preserved evidence.
+
 ## Pending on COOK
 
-The local session has no CUDA compiler or NVIDIA GPU. GPU source has been
-written and reviewed but has not been compiled, correctness-tested or timed.
-Loading the listed modules and compiler compatibility still require the first
-allocated smoke job. No actual jobs have been submitted from these repositories.
+Resubmit the corrected source snapshot, verify all six tests pass, and collect
+the final benchmark CSV. Local regression checks cannot establish remote success.
 
 Only mark GPU correctness and performance verified after inspecting job exit
 status, test output and benchmark CSV. Advanced roadmap features listed in the
 README remain unimplemented.
+
+## Snapshot workflow correction — November 29, 2026
+
+The first TensorForge COOK run exposed a basename assumption in the workflow
+test: remote snapshots have timestamped directory names. Project identity now
+comes from config/project-name instead. Each project's workflow regression
+fixture executes from a timestamped folder with spaces in its parent path.
+The correction is shared across all three projects.
