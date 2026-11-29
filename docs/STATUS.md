@@ -188,3 +188,13 @@ T4 for at most 15 minutes, runs CTest, six sanitizer invocations, and four
 one-launch full-section captures (two custom kernels at 512³/1024³). Failures
 stop the job and preserve logs. No remote GPU validation of these tools or
 performance-counter access has occurred yet.
+
+## Sanitizer validation and profiling restriction — job 3753
+
+All 18 correctness tests and six sanitizer invocations passed on cook053/T4.
+Memcheck and synccheck reported zero errors; racecheck reported zero hazards,
+errors and warnings for both tested boundary shapes. All 29 source manifest
+hashes matched. The first Nsight Compute capture failed with ERR_NVGPUCTRPERM;
+the remaining captures were skipped and the job exited 1. No hardware-counter
+performance claims can be made. See RUN_3753.md for evidence, coverage limits
+and an optional unsent administrator request. No identical retry is needed.
