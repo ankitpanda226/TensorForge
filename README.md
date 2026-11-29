@@ -122,6 +122,13 @@ See docs/STATUS.md for the actual validation performed, and docs/REFERENCES.md
 for the primary API documentation used. GPU measurements are generated only by
 successful runs; the measured run is documented with links to its preserved local artifacts.
 
+Job 3753 subsequently passed all 18 tests and six Compute Sanitizer checks;
+Nsight Compute was blocked by GPU counter permissions. See docs/RUN_3753.md.
+The next ordinary batch run evaluates an experimental mixed-precision selector
+on fresh shapes without profiling. `tensorforge_wmma M N K --kernel auto`
+opts into the frozen policy; default comparisons remain available. See
+docs/WMMA_SELECTION.md for the rule and pending GPU validation.
+
 ## Professor's COOK guides
 
 See docs/COOK_GUIDE_REVIEW.md for the reviewed cluster practices, source page

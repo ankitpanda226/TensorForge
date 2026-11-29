@@ -17,6 +17,13 @@ int main(){try{
     bool rejected=false;try{pad16(0);}catch(const std::exception&){rejected=true;}require(rejected,"zero dimension accepted");
     rejected=false;try{trim_matrix({1},2,3,16,16);}catch(const std::exception&){rejected=true;}require(rejected,"bad trim size accepted");
     require(wmma_work_factor(false,16,16,16)==1,"direct WMMA factor");
+    require(parse_wmma_options({"--kernel","auto"}).kernel=="auto","auto mode options");
+    require(select_wmma_kernel(512,512,256)==1,"shared threshold");
+    require(select_wmma_kernel(511,513,256)==0,"output area below threshold");
+    require(select_wmma_kernel(512,513,255)==0,"reduction below threshold");
+    require(select_wmma_kernel(128,2048,256)==1,"rectangular shared candidate");
+    require(select_wmma_kernel(127,4096,256)==0,"narrow output direct");
+    require(select_wmma_kernel(4096,64,1024)==0,"narrow transposed output direct");
     require(wmma_work_factor(true,16,16,16)==32,"partial WMMA block work");
     require(wmma_work_factor(true,64,64,32)==1,"full shared block work");
     require(std::abs(wmma_work_factor(true,128,144,48)-(128.0*192*64/(128*144*48)))<1e-12,"ragged WMMA work factor");

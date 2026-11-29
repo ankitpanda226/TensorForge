@@ -13,6 +13,11 @@ spec=importlib.util.spec_from_file_location('wmma_suite',repo/'scripts/wmma_suit
 suite=importlib.util.module_from_spec(spec);spec.loader.exec_module(suite)
 
 class WmmaSuiteTests(unittest.TestCase):
+    def test_fresh_profile(self):
+        self.assertEqual(len(suite.HELDOUT_SHAPES),12)
+        self.assertEqual(len(set(suite.HELDOUT_SHAPES)),12)
+        self.assertFalse(set(suite.HELDOUT_SHAPES)&set(suite.SHAPES))
+
     def executable(self,root,fail=False):
         path=root/'fake-wmma'
         path.write_text('''#!/usr/bin/env python3

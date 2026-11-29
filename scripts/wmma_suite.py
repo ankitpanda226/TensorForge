@@ -13,6 +13,10 @@ import subprocess
 from benchmark_suite import SHAPES, now, save_json, quantile
 
 KERNELS=('wmma16','wmma_shared64','cublas_fp16_fp32')
+# Frozen after job 3753, before any WMMA timings on these shapes.
+HELDOUT_SHAPES=((96,80,48),(144,160,96),(320,320,320),(384,512,256),
+                (512,384,384),(768,768,512),(896,640,768),(1023,1009,511),
+                (128,2048,256),(2048,128,256),(64,512,2048),(256,256,1024))
 HEADER=('kernel','m','n','k','padded_m','padded_n','padded_k','ms','useful_gflops',
         'padded_gflops','max_abs_error','input_quantization_max_abs','reference_quantization_max_abs','wmma_work_factor')
 FIELDS=('trial','seed','iterations','order')+HEADER
@@ -82,6 +86,8 @@ def run_suite(executable,destination,trials=6,iterations=50,shapes=SHAPES,timeou
     tasks=[dict(shape=list(s),trial=trial,seed=2000+trial,order=(trial-1)%len(KERNELS)+1) for s in shapes for trial in range(1,trials+1)]
     random.Random(20261129).shuffle(tasks)
     manifest=dict(schema_version=2,status='running',start_utc=now(),completed_trials=0,tasks=tasks,kernels=KERNELS,
+        shape_profile='wmma-heldout-v1' if tuple(shapes)==HELDOUT_SHAPES else 'training-or-custom',
+        frozen_policy='mixed-shape-v1: shared64 iff M>=128 and N>=128 and K>=256 and M*N>=262144; otherwise direct wmma16',
         executable=str(executable),executable_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
         iterations=iterations,shuffle_seed=20261129,
         precision='FP16 inputs, FP32 accumulation/output; matched ceil16 padded dimensions',
@@ -126,5 +132,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable',required=True,type=Path);parser.add_argument('--output',required=True,type=Path)
     parser.add_argument('--trials',type=int,default=6);parser.add_argument('--iterations',type=int,default=50)
-    args=parser.parse_args();run_suite(args.executable,args.output,args.trials,args.iterations)
+    parser.add_argument('--profile',choices=('training','heldout'),default='training')
+    args=parser.parse_args();run_suite(args.executable,args.output,args.trials,args.iterations,
+                                      shapes=HELDOUT_SHAPES if args.profile=='heldout' else SHAPES)
 if __name__=='__main__':main()

@@ -2,7 +2,7 @@
 #include "common.hpp"
 struct WmmaOptions {
     int m=256,n=256,k=256,seed=1,iterations=20,order=1;
-    std::string input_case="random";
+    std::string input_case="random",kernel="all";
 };
 inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args){
     WmmaOptions o;std::size_t i=0;
@@ -17,6 +17,9 @@ inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args){
         if(flag=="--seed")o.seed=positive(args[i].c_str(),1000000);
         else if(flag=="--iterations")o.iterations=positive(args[i].c_str(),10000);
         else if(flag=="--order")o.order=positive(args[i].c_str(),3);
+        else if(flag=="--kernel"){
+            o.kernel=args[i];require(o.kernel=="all"||o.kernel=="auto","unknown WMMA kernel mode");
+        }
         else if(flag=="--case"){
             o.input_case=args[i];require(o.input_case=="random"||o.input_case=="identity"||o.input_case=="cancellation","unknown input case");
         }else throw std::runtime_error("unknown option "+flag);
@@ -24,6 +27,12 @@ inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args){
     }return o;
 }
 inline int pad16(int n){require(n>0 && n<=4096,"dimension outside supported range");return ((n+15)/16)*16;}
+// mixed-shape-v1: frozen from job 3752 before fresh-shape evaluation.
+// Select custom kernels only; logical dimensions decide before any timing.
+inline int select_wmma_kernel(int m,int n,int k){
+    require(m>0 && n>0 && k>0 && m<=4096 && n<=4096 && k<=4096,"invalid selection shape");
+    return m>=128 && n>=128 && k>=256 && std::size_t(m)*n>=512*512 ? 1 : 0;
+}
 inline double wmma_work_factor(bool shared64,int mp,int np,int kp){
     require(mp>0 && np>0 && kp>0,"invalid WMMA work shape");
     if(!shared64)return 1;

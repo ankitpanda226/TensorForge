@@ -198,3 +198,12 @@ hashes matched. The first Nsight Compute capture failed with ERR_NVGPUCTRPERM;
 the remaining captures were skipped and the job exited 1. No hardware-counter
 performance claims can be made. See RUN_3753.md for evidence, coverage limits
 and an optional unsent administrator request. No identical retry is needed.
+
+## Mixed-precision selection prepared
+
+An opt-in `--kernel auto` selects a custom WMMA implementation before timing
+using the frozen mixed-shape-v1 rule. Default all-candidate comparisons are
+unchanged. The next ordinary batch job evaluates 12 disjoint WMMA shapes in
+72 processes/216 samples and checks three GPU auto paths. Counter profiling is
+not attempted. GPU compilation, auto correctness and policy performance remain
+pending. See WMMA_SELECTION.md for the frozen rule and evaluation boundaries.

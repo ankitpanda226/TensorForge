@@ -63,5 +63,5 @@ else
 fi
 srun --ntasks=1 ./build-gpu/tensorforge_wmma 256 256 256 > "$RUN/wmma-smoke.csv"
 srun --ntasks=1 python3 scripts/wmma_suite.py --executable ./build-gpu/tensorforge_wmma \
-  --output "$RUN/wmma-sweep" --trials 6 --iterations 50 2>&1 | tee "$RUN/wmma-progress.txt"
+  --output "$RUN/wmma-heldout" --profile heldout --trials 6 --iterations 50 2>&1 | tee "$RUN/wmma-progress.txt"
 date -u +%FT%TZ > "$RUN/end-utc.txt"

@@ -102,6 +102,8 @@ int main(int argc,char** argv){try{
     DeviceBuffer<__half> da(ap.size()),db(bp.size());DeviceBuffer<float> dc(std::size_t(mp)*np);
     da.upload(ap);db.upload(bp);Events events;MixedBlas blas;float alpha=1,beta=0;
     const char* names[]={"wmma16","wmma_shared64","cublas_fp16_fp32"};
+    const int selected=select_wmma_kernel(o.m,o.n,o.k);
+    if(o.kernel=="auto")std::cerr<<"selection_policy=mixed-shape-v1 implementation="<<names[selected]<<"\n";
     auto launch=[&](int id){if(id==0){int tiles=(mp/16)*(np/16);
         wmma16<<<(tiles+3)/4,128>>>(da.data,db.data,dc.data,mp,np,kp);
     }else if(id==1){
@@ -114,6 +116,7 @@ int main(int argc,char** argv){try{
     }};
     std::cout<<std::setprecision(9)<<"kernel,m,n,k,padded_m,padded_n,padded_k,ms,useful_gflops,padded_gflops,max_abs_error,input_quantization_max_abs,reference_quantization_max_abs,wmma_work_factor\n";
     for(int position=0;position<3;++position){int id=(position+o.order-1)%3;
+        if(o.kernel=="auto" && id!=selected)continue;
         // Poison the output so missing writes (including padded tiles) are visible.
         CUDA(cudaMemset(dc.data,0xff,dc.size*sizeof(float)));
         launch(id);CUDA(cudaGetLastError());CUDA(cudaDeviceSynchronize());auto full=dc.download();
