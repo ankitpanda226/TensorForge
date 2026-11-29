@@ -151,3 +151,11 @@ Keep both custom mixed-precision candidates. Use profiler evidence to guide
 further optimization, and use fresh shapes before evaluating a mixed-precision
 selection policy. The FP32 shape-v1 policy is unchanged. Grouped MoE/persistent
 scheduling and other roadmap capabilities remain unimplemented.
+
+## SSH convenience configuration
+
+User chose a dedicated SSH key while keeping user-operated uploads/jobs. The
+project config now references ~/.ssh/id_ed25519_cook with macOS agent/keychain
+support. Both key files were absent at inspection; creation, public-key upload
+and authentication remain pending the user's Terminal steps. No encryption
+settings or warning suppression changed. See SSH_KEY_LOGIN.md.
