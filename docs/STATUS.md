@@ -97,3 +97,12 @@ variability; it is not a CPU dispatch-overhead measurement. See RUN_3750.md.
 The held-out set is now consumed evaluation data. Keep the frozen policy and
 its reported misses; any revised policy needs a new version and fresh evaluation
 shapes. Tensor Core, grouped MoE and other advanced capabilities remain future work.
+
+## Professor-guide review — November 29, 2026
+
+Read both supplied COOK guides and reviewed execution, resource usage, GPU
+visibility, storage, authentication and module setup. See COOK_GUIDE_REVIEW.md
+for page references and differences. Batch scripts now keep nounset disabled
+through profile/module setup and bound CPU-library threads to the allocation.
+These shell edits are locally checked; execution on COOK remains pending the
+next actual workload, with no extra GPU job requested solely for this review.
