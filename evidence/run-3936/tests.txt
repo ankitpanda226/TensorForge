@@ -1,0 +1,58 @@
+Internal ctest changing into directory: /nfs/cook-home/ankitpanda/gpu-projects/TensorForge/runs/20261130T043622Z-2140418/build-gpu
+Test project /nfs/cook-home/ankitpanda/gpu-projects/TensorForge/runs/20261130T043622Z-2140418/build-gpu
+      Start  1: reference
+ 1/26 Test  #1: reference ........................   Passed    0.00 sec
+      Start  2: mixed_precision
+ 2/26 Test  #2: mixed_precision ..................   Passed    0.00 sec
+      Start  3: benchmark_suite
+ 3/26 Test  #3: benchmark_suite ..................   Passed    0.30 sec
+      Start  4: wmma_suite
+ 4/26 Test  #4: wmma_suite .......................   Passed    0.19 sec
+      Start  5: remote_workflow
+ 5/26 Test  #5: remote_workflow ..................   Passed    1.14 sec
+      Start  6: gpu_0
+ 6/26 Test  #6: gpu_0 ............................   Passed    0.54 sec
+      Start  7: gpu_1
+ 7/26 Test  #7: gpu_1 ............................   Passed    0.46 sec
+      Start  8: gpu_2
+ 8/26 Test  #8: gpu_2 ............................   Passed    0.43 sec
+      Start  9: gpu_3
+ 9/26 Test  #9: gpu_3 ............................   Passed    0.43 sec
+      Start 10: gpu_auto
+10/26 Test #10: gpu_auto .........................   Passed    0.42 sec
+      Start 11: gpu_options
+11/26 Test #11: gpu_options ......................   Passed    0.41 sec
+      Start 12: vector_single
+12/26 Test #12: vector_single ....................   Passed    0.46 sec
+      Start 13: vector_ragged
+13/26 Test #13: vector_ragged ....................   Passed    0.46 sec
+      Start 14: vector_tiles
+14/26 Test #14: vector_tiles .....................   Passed    0.48 sec
+      Start 15: vector_identity
+15/26 Test #15: vector_identity ..................   Passed    0.46 sec
+      Start 16: vector_cancellation
+16/26 Test #16: vector_cancellation ..............   Passed    0.46 sec
+      Start 17: wmma_single
+17/26 Test #17: wmma_single ......................   Passed    0.45 sec
+      Start 18: wmma_ragged
+18/26 Test #18: wmma_ragged ......................   Passed    0.45 sec
+      Start 19: wmma_regular
+19/26 Test #19: wmma_regular .....................   Passed    0.46 sec
+      Start 20: wmma_tiles
+20/26 Test #20: wmma_tiles .......................   Passed    0.46 sec
+      Start 21: wmma_identity
+21/26 Test #21: wmma_identity ....................   Passed    0.47 sec
+      Start 22: wmma_cancellation
+22/26 Test #22: wmma_cancellation ................   Passed    0.49 sec
+      Start 23: wmma_shared_boundary
+23/26 Test #23: wmma_shared_boundary .............   Passed    0.47 sec
+      Start 24: wmma_auto_small
+24/26 Test #24: wmma_auto_small ..................   Passed    0.42 sec
+      Start 25: wmma_auto_shared
+25/26 Test #25: wmma_auto_shared .................   Passed    0.59 sec
+      Start 26: wmma_auto_narrow
+26/26 Test #26: wmma_auto_narrow .................   Passed    0.48 sec
+
+100% tests passed, 0 tests failed out of 26
+
+Total Test time (real) =  11.59 sec

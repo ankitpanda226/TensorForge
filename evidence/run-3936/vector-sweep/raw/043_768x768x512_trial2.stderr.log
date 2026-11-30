@@ -1,0 +1,2 @@
+device=Tesla T4 compute=7.5
+input=fp16 accumulation=fp32 seed=2002 iterations=50 order=2 case=random padded=768x768x512

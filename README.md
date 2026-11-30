@@ -4,12 +4,12 @@ CUDA C++ GEMM kernels: FP32 register tiling, FP16/FP32 Tensor Core WMMA, and
 shape-based custom-kernel selection, measured against matched cuBLAS baselines.
 
 **Status:** working research prototype; GPU correctness and repeated benchmarks
-validated on GTX 1080 Ti and Tesla T4. Advanced features remain in progress.
+validated on GTX 1080 Ti and Tesla T4. The agreed portfolio completion pass is validated.
 
 ## Implemented
 
 - FP32 naive, shared-memory 16×16/32×32 and register-tiled 64×64 GEMM.
-- FP16-input/FP32-accumulation direct WMMA and shared-memory 64×64 WMMA.
+- FP16-input/FP32-accumulation direct, scalar-staged and vector-staged 64×64 WMMA.
 - Fixed shape-based selectors; selected implementations are exposed in output.
 - Independent CPU double-accumulation references, ragged-shape validation,
   output poisoning and separate input-quantization error accounting.
@@ -81,9 +81,21 @@ The current batch runs the fresh-shape evaluation described in
 counter access in job 3753. [Environment](docs/COOK_ENVIRONMENT.md) ·
 [Validation history](docs/STATUS.md) · [References](docs/REFERENCES.md).
 
+## Vectorized staging result
+
+Job **3936** validated the separate vectorized-staging WMMA candidate: **26 checks**,
+six sanitizer runs and **64 processes / 256 samples** passed. It improved scalar
+shared staging by **1.74x geometric mean** across eight shapes and was fastest
+custom on six. Direct WMMA won the two small cases; cuBLAS beat vector on seven
+of eight shapes. At 1024 cubed, vector remained 2.55x slower than cuBLAS.
+
+The original kernels and frozen selector remain available. See the
+[experiment](docs/VECTOR_STAGING.md), [audited results](docs/RUN_3936.md) and
+[comparison CSV](docs/RUN_3936_COMPARISON.csv).
+
 ## Next work
 
-Vectorized/pipelined kernel experiments, broader independent evaluations and
+Pipelined kernel experiments, broader independent evaluations and
 new shape policies. CuTe, Triton, cuBLASLt, grouped MoE GEMM, persistent
 scheduling and cached autotuning are not implemented.
 

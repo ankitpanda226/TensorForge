@@ -1,0 +1,54 @@
+[ 20%] Building CUDA object CMakeFiles/tensorforge_wmma.dir/kernels/wmma.cu.o
+[ 20%] Building CXX object CMakeFiles/reference_tests.dir/tests/reference_tests.cpp.o
+[ 40%] Building CXX object CMakeFiles/mixed_precision_tests.dir/tests/mixed_precision_tests.cpp.o
+[ 40%] Building CUDA object CMakeFiles/tensorforge.dir/kernels/main.cu.o
+[ 50%] Linking CXX executable reference_tests
+[ 50%] Built target reference_tests
+[ 60%] Building CUDA object CMakeFiles/tensorforge_vector.dir/kernels/wmma.cu.o
+[ 70%] Linking CXX executable mixed_precision_tests
+[ 70%] Built target mixed_precision_tests
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z13wmma_shared64PK6__halfS1_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z13wmma_shared64PK6__halfS1_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 72 registers, used 1 barriers, 11264 bytes smem, 388 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z6wmma16PK6__halfS1_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z6wmma16PK6__halfS1_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 0 barriers, 388 bytes cmem[0]
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z5tiledILi32EEvPKfS1_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z5tiledILi32EEvPKfS1_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 42 registers, used 1 barriers, 8192 bytes smem, 388 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z5tiledILi16EEvPKfS1_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z5tiledILi16EEvPKfS1_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 1 barriers, 2048 bytes smem, 388 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z16register_tiled64PKfS0_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z16register_tiled64PKfS0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 8448 bytes smem, 388 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z5naivePKfS0_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z5naivePKfS0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 52 registers, used 0 barriers, 388 bytes cmem[0]
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z13wmma_vector64PK6__halfS1_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z13wmma_vector64PK6__halfS1_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 84 registers, used 1 barriers, 11264 bytes smem, 388 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z13wmma_shared64PK6__halfS1_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z13wmma_shared64PK6__halfS1_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 72 registers, used 1 barriers, 11264 bytes smem, 388 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z6wmma16PK6__halfS1_Pfiii' for 'sm_75'
+ptxas info    : Function properties for _Z6wmma16PK6__halfS1_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 0 barriers, 388 bytes cmem[0]
+[ 80%] Linking CUDA executable tensorforge_wmma
+[ 80%] Built target tensorforge_wmma
+[ 90%] Linking CUDA executable tensorforge
+[ 90%] Built target tensorforge
+[100%] Linking CUDA executable tensorforge_vector
+[100%] Built target tensorforge_vector

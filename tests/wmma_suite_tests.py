@@ -57,6 +57,14 @@ for position in range(3):
             self.assertFalse((output/'summary.csv').exists())
             self.assertTrue(any('intentional WMMA fixture failure' in p.read_text() for p in (output/'raw').glob('*.stderr.log')))
 
+    def test_vector_candidate_parser(self):
+        kernels=('wmma16','wmma_shared64','wmma_vector64','cublas_fp16_fp32')
+        header=','.join(suite.HEADER)+'\n'
+        factors=('1','32','32','')
+        text=header+''.join('%s,2,3,4,16,16,16,1,0.000048,0.008192,0,0.0001,0.002,%s\n'%(name,factor) for name,factor in zip(kernels,factors))
+        self.assertEqual(len(suite.parse_output(text,(2,3,4),kernels)),4)
+        with self.assertRaises(ValueError):suite.parse_output(text,(2,3,4))
+
     def test_reject_bad_metadata(self):
         header=','.join(suite.HEADER)+'\n'
         valid=header+''.join('%s,2,3,4,16,16,16,1,0.000048,0.008192,0,0.0001,0.002,%s\n'%(name,{'wmma16':'1','wmma_shared64':'32','cublas_fp16_fp32':''}[name]) for name in suite.KERNELS)

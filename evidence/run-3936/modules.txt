@@ -1,0 +1,6 @@
+
+Currently Loaded Modules:
+  1) cuda/12.6.3   2) cmake/3.31.10   3) ninja/1.13.0   4) python/3.10.21
+
+ 
+

@@ -1,5 +1,21 @@
 # Validation status — November 29, 2026
 
+## Vectorized WMMA staging verified — job 3936
+
+All 26 checks, six sanitizer runs and 64 processes / 256 samples passed on T4.
+All 27 source hashes matched and all 32 summaries were recomputed. Vector staging
+improved scalar shared staging by 1.736x geometric mean and was fastest custom
+on 6/8 shapes; cuBLAS remained faster than vector on 7/8. The frozen selector is
+unchanged. See RUN_3936.md for ranges, precision, quantization and timing limits.
+
+## Vector-staging completion pass prepared — GPU validation pending
+
+The optional tensorforge_vector target compares direct/scalar-shared/vector-shared
+WMMA and matched cuBLAS. CPU alignment/tile-coverage and four-candidate parser
+checks pass. The vector action prepares 26 regression checks, six sanitizer runs
+and 64 processes / 256 samples / 32 summaries. No new speedup is assumed and the
+mixed-shape-v1 selector remains frozen. See VECTOR_STAGING.md.
+
 ## Verified locally
 
 - CMake CPU Debug configure/build with AppleClang 21.0.0.

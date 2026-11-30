@@ -1,0 +1,9 @@
+========= COMPUTE-SANITIZER
+device=Tesla T4 compute=7.5
+input=fp16 accumulation=fp32 seed=1 iterations=1 order=1 case=random padded=80x64x32
+kernel,m,n,k,padded_m,padded_n,padded_k,ms,useful_gflops,padded_gflops,max_abs_error,input_quantization_max_abs,reference_quantization_max_abs,wmma_work_factor
+wmma16,65,63,17,80,64,32,0.161983997,0.859529354,2.02291589,1.1920929e-07,0.000121980906,0.000371426344,1
+wmma_shared64,65,63,17,80,64,32,5.92176008,0.0235115908,0.0553348997,1.1920929e-07,0.000121980906,0.000371426344,1.6
+wmma_vector64,65,63,17,80,64,32,8.03225613,0.0173338596,0.0407955119,1.1920929e-07,0.000121980906,0.000371426344,1.6
+cublas_fp16_fp32,65,63,17,80,64,32,9.8676796,0.0141097001,0.0332074017,1.1920929e-07,0.000121980906,0.000371426344,
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)

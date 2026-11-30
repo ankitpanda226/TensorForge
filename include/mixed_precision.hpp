@@ -4,7 +4,7 @@ struct WmmaOptions {
     int m=256,n=256,k=256,seed=1,iterations=20,order=1;
     std::string input_case="random",kernel="all";
 };
-inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args){
+inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args,int candidates=3){
     WmmaOptions o;std::size_t i=0;
     if(!args.empty() && args[0].rfind("--",0)!=0){
         require(args.size()>=3,"expected M N K");
@@ -16,7 +16,7 @@ inline WmmaOptions parse_wmma_options(const std::vector<std::string>& args){
         require(std::find(seen.begin(),seen.end(),flag)==seen.end(),"duplicate option "+flag);seen.push_back(flag);
         if(flag=="--seed")o.seed=positive(args[i].c_str(),1000000);
         else if(flag=="--iterations")o.iterations=positive(args[i].c_str(),10000);
-        else if(flag=="--order")o.order=positive(args[i].c_str(),3);
+        else if(flag=="--order")o.order=positive(args[i].c_str(),candidates);
         else if(flag=="--kernel"){
             o.kernel=args[i];require(o.kernel=="all"||o.kernel=="auto","unknown WMMA kernel mode");
         }

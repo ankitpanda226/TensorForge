@@ -19,10 +19,11 @@ case "$ACTION" in
     rsync -az -e "$RSH" --exclude='.git/' --exclude='build*/' --exclude='results/' --exclude='runs/' --exclude='__pycache__/' --exclude='*.pyc' \
       "$ROOT/" "cook-gpu:$REMOTE/"
     ;;
-  submit|profile)
+  submit|profile|vector)
     PARTITION=${2:-t4}
     BATCH=cook.sbatch
     if [[ "$ACTION" == profile ]]; then BATCH=profile.sbatch; fi
+    if [[ "$ACTION" == vector ]]; then BATCH=vector.sbatch; fi
     [[ "$PARTITION" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo 'Invalid partition' >&2; exit 2; }
     bash "$0" sync
     # Freeze a separate source snapshot before queueing. Subsequent syncs cannot alter it.
@@ -44,5 +45,5 @@ REMOTE_SCRIPT
     mkdir -p "$ROOT/results/remote"
     rsync -az -e "$RSH" --exclude='build*/' "cook-gpu:$REMOTE/runs/" "$ROOT/results/remote/"
     ;;
-  *) echo 'Usage: scripts/cook.sh {inspect|sync|submit [partition]|profile [partition]|status|fetch}'; exit 2 ;;
+  *) echo 'Usage: scripts/cook.sh {inspect|sync|submit [partition]|profile [partition]|vector [partition]|status|fetch}'; exit 2 ;;
 esac

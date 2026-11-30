@@ -21,11 +21,11 @@ HEADER=('kernel','m','n','k','padded_m','padded_n','padded_k','ms','useful_gflop
         'padded_gflops','max_abs_error','input_quantization_max_abs','reference_quantization_max_abs','wmma_work_factor')
 FIELDS=('trial','seed','iterations','order')+HEADER
 
-def parse_output(text,shape):
+def parse_output(text,shape,kernels=KERNELS):
     reader=csv.DictReader(io.StringIO(text))
     if tuple(reader.fieldnames or ())!=HEADER:raise ValueError('unexpected mixed-precision CSV header')
     rows=list(reader)
-    if len(rows)!=len(KERNELS) or sorted(r['kernel'] for r in rows)!=sorted(KERNELS):
+    if len(rows)!=len(kernels) or sorted(r['kernel'] for r in rows)!=sorted(kernels):
         raise ValueError('missing/duplicate WMMA or matched cuBLAS result')
     padded=tuple(((size+15)//16)*16 for size in shape)
     for row in rows:
@@ -45,7 +45,7 @@ def parse_output(text,shape):
         else:
             factor=float(factor)
             scheduled=math.prod(((size+tile-1)//tile)*tile for size,tile in zip(padded,(64,64,32)))
-            expected=scheduled/math.prod(padded) if row['kernel']=='wmma_shared64' else 1
+            expected=scheduled/math.prod(padded) if row['kernel'] in ('wmma_shared64','wmma_vector64') else 1
             if not math.isfinite(factor) or not math.isclose(factor,expected,rel_tol=1e-7):
                 raise ValueError('incorrect WMMA scheduled work factor')
             row['wmma_work_factor']=factor
@@ -76,16 +76,16 @@ def summarize(rows):
         row['fraction_of_cublas_throughput']=baseline['median_ms']/row['median_ms']
     return result
 
-def run_suite(executable,destination,trials=6,iterations=50,shapes=SHAPES,timeout=120):
+def run_suite(executable,destination,trials=6,iterations=50,shapes=SHAPES,timeout=120,kernels=KERNELS):
     if not 1<=trials<=100 or not 1<=iterations<=10000:raise ValueError('invalid trials/iterations')
     if not shapes or any(len(s)!=3 or any(not 1<=x<=4096 for x in s) for s in shapes):raise ValueError('invalid shapes')
     executable=Path(executable).resolve()
     if not executable.is_file():raise FileNotFoundError(executable)
     destination=Path(destination);destination.mkdir(parents=True,exist_ok=False)
     raw=destination/'raw';raw.mkdir()
-    tasks=[dict(shape=list(s),trial=trial,seed=2000+trial,order=(trial-1)%len(KERNELS)+1) for s in shapes for trial in range(1,trials+1)]
+    tasks=[dict(shape=list(s),trial=trial,seed=2000+trial,order=(trial-1)%len(kernels)+1) for s in shapes for trial in range(1,trials+1)]
     random.Random(20261129).shuffle(tasks)
-    manifest=dict(schema_version=2,status='running',start_utc=now(),completed_trials=0,tasks=tasks,kernels=KERNELS,
+    manifest=dict(schema_version=2,status='running',start_utc=now(),completed_trials=0,tasks=tasks,kernels=kernels,
         shape_profile='wmma-heldout-v1' if tuple(shapes)==HELDOUT_SHAPES else 'training-or-custom',
         frozen_policy='mixed-shape-v1: shared64 iff M>=128 and N>=128 and K>=256 and M*N>=262144; otherwise direct wmma16',
         executable=str(executable),executable_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
@@ -114,7 +114,7 @@ def run_suite(executable,destination,trials=6,iterations=50,shapes=SHAPES,timeou
                 (raw/(label+'.stderr.log')).write_text(completed.stderr)
                 save_json(raw/(label+'.json'),dict(command=command,returncode=completed.returncode))
                 if completed.returncode:raise RuntimeError('trial failed (exit %d): %s'%(completed.returncode,label))
-                for result in parse_output(completed.stdout,task['shape']):
+                for result in parse_output(completed.stdout,task['shape'],kernels):
                     row=dict(trial=task['trial'],seed=task['seed'],iterations=iterations,order=task['order']);row.update(result)
                     writer.writerow(row);samples.append(row)
                 stream.flush();manifest['completed_trials']=index;save_json(destination/'manifest.json',manifest)

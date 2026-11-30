@@ -74,6 +74,10 @@ __global__ void wmma_shared64(const __half* a,const __half* b,float* c,int mp,in
         }
     }
 }
+#ifdef TENSORFORGE_VECTOR_EXPERIMENT
+#include "wmma_vector.cuh"
+#endif
+
 struct MixedBlas {
     cublasHandle_t handle{};
     MixedBlas(){blas_check(cublasCreate(&handle));
@@ -81,7 +85,14 @@ struct MixedBlas {
     ~MixedBlas(){cublasDestroy(handle);}
 };
 int main(int argc,char** argv){try{
-    const auto o=parse_wmma_options(std::vector<std::string>(argv+1,argv+argc));
+#ifdef TENSORFORGE_VECTOR_EXPERIMENT
+    constexpr int candidates=4;
+    const char* names[]={"wmma16","wmma_shared64","wmma_vector64","cublas_fp16_fp32"};
+#else
+    constexpr int candidates=3;
+    const char* names[]={"wmma16","wmma_shared64","cublas_fp16_fp32"};
+#endif
+    const auto o=parse_wmma_options(std::vector<std::string>(argv+1,argv+argc),candidates);
     int device=0;CUDA(cudaGetDevice(&device));cudaDeviceProp prop{};CUDA(cudaGetDeviceProperties(&prop,device));
     require(prop.major>=7,"WMMA requires a Tensor Core-capable GPU (use the T4 allocation)");
     print_device();int mp=pad16(o.m),np=pad16(o.n),kp=pad16(o.k);
@@ -101,13 +112,16 @@ int main(int argc,char** argv){try{
     auto bp=pad_matrix(bh,o.k,o.n,kp,np,__float2half_rn(0));
     DeviceBuffer<__half> da(ap.size()),db(bp.size());DeviceBuffer<float> dc(std::size_t(mp)*np);
     da.upload(ap);db.upload(bp);Events events;MixedBlas blas;float alpha=1,beta=0;
-    const char* names[]={"wmma16","wmma_shared64","cublas_fp16_fp32"};
     const int selected=select_wmma_kernel(o.m,o.n,o.k);
     if(o.kernel=="auto")std::cerr<<"selection_policy=mixed-shape-v1 implementation="<<names[selected]<<"\n";
     auto launch=[&](int id){if(id==0){int tiles=(mp/16)*(np/16);
         wmma16<<<(tiles+3)/4,128>>>(da.data,db.data,dc.data,mp,np,kp);
     }else if(id==1){
         wmma_shared64<<<dim3((np+63)/64,(mp+63)/64),128>>>(da.data,db.data,dc.data,mp,np,kp);
+#ifdef TENSORFORGE_VECTOR_EXPERIMENT
+    }else if(id==2){
+        wmma_vector64<<<dim3((np+63)/64,(mp+63)/64),128>>>(da.data,db.data,dc.data,mp,np,kp);
+#endif
     }else{
         // Row-major AB is column-major B^T A^T with M and N swapped.
         blas_check(cublasGemmEx(blas.handle,CUBLAS_OP_N,CUBLAS_OP_N,np,mp,kp,&alpha,
@@ -115,7 +129,7 @@ int main(int argc,char** argv){try{
             CUBLAS_COMPUTE_32F,CUBLAS_GEMM_DEFAULT));
     }};
     std::cout<<std::setprecision(9)<<"kernel,m,n,k,padded_m,padded_n,padded_k,ms,useful_gflops,padded_gflops,max_abs_error,input_quantization_max_abs,reference_quantization_max_abs,wmma_work_factor\n";
-    for(int position=0;position<3;++position){int id=(position+o.order-1)%3;
+    for(int position=0;position<candidates;++position){int id=(position+o.order-1)%candidates;
         if(o.kernel=="auto" && id!=selected)continue;
         // Poison the output so missing writes (including padded tiles) are visible.
         CUDA(cudaMemset(dc.data,0xff,dc.size*sizeof(float)));
@@ -130,7 +144,7 @@ int main(int argc,char** argv){try{
                  <<","<<input_error<<","<<reference_error<<",";
         // Estimate scheduled custom WMMA work relative to padded-problem work.
         // cuBLAS's internal scheduling is unknown, so its field is left empty.
-        if(id!=2)std::cout<<wmma_work_factor(id==1,mp,np,kp);
+        if(id!=candidates-1)std::cout<<wmma_work_factor(id!=0,mp,np,kp);
         std::cout<<"\n";
     }
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/nfs/cook-home/ankitpanda/gpu-projects/TensorForge/runs/20261130T043622Z-2140418/build-gpu/tensorforge_vector",
+    "65",
+    "63",
+    "17",
+    "--seed",
+    "2001",
+    "--order",
+    "1",
+    "--iterations",
+    "50"
+  ],
+  "returncode": 0
+}
