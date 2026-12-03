@@ -1,5 +1,7 @@
 # TensorForge
 
+Maintained by [Ankit Panda](https://github.com/ankitpanda226).
+
 CUDA C++ GEMM kernels: FP32 register tiling, FP16/FP32 Tensor Core WMMA, and
 shape-based custom-kernel selection, measured against matched cuBLAS baselines.
 
